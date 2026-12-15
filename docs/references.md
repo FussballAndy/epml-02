@@ -56,6 +56,20 @@ in the report. Bibliographic details (venue, arXiv id) should also be checked ag
   - Repeating a small fraction of the data many times can hurt disproportionately.
   - **Verify:** 0.1% of the data repeated 100 times degraded an 800M model to the performance of one half its size.
 
+## Quality filtering
+
+- **Nait Saada, T., Béthune, L., Klein, M., Grangier, D., Cuturi, M., Ablin, P. (2026). Removing Noise, not Finding
+  Gold: Quality Filtering for Large-Scale Pretraining.** ICML 2026. https://openreview.net/forum?id=2taaKYQR7h (first
+  version, 2025: *The Data-Quality Illusion: Rethinking Classifier-Based Quality Filtering for LLM Pretraining*.)
+  *Used in:* `cqf_experiment.md` (the method: sBert embeddings, L2 logistic regression, top fraction k).
+  *Claims* (read in the text of the first version):
+  - CQF improves downstream accuracy, but not necessarily the loss on the HQ set.
+  - With openwebmath as HQ set, a too small k hurts.
+  - Classifiers can pick up document length when the HQ texts are short.
+- **Reimers, N., Gurevych, I. (2019). Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks.** EMNLP 2019.
+  arXiv:1908.10084. **Verify.** *Used in:* `cqf_experiment.md` D3 (the encoders `all-MiniLM-L6-v2` and
+  `all-mpnet-base-v2`, Hugging Face, `sentence-transformers`).
+
 ## Data mixtures
 
 - **Ye, J., Liu, P., Sun, T., Zhou, Y., Zhan, J., Qiu, X. (2024). Data Mixing Laws: Optimizing Data Mixtures by
