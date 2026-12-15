@@ -1,0 +1,15 @@
+2026-12-14 15:34:46,200 - nanochat.common - [32m[1mINFO[0m - Distributed world size: 1
+2026-12-14 15:34:46,247 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Loading model from /home/brodner/.cache/nanochat/base_checkpoints/d12_fb_proxy with step 2520
+2026-12-14 15:34:47,519 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Building model with config: {'sequence_len': 1024, 'vocab_size': 32768, 'n_layer': 12, 'n_head': 6, 'n_kv_head': 6, 'n_embd': 768, 'window_pattern': 'L'}
+Autodetected device type: cuda
+base:d12_fb_proxy            fineweb_6          val bpb 1.0415
+base:d12_fb_proxy            finemath           val bpb 0.7772
+base:d12_fb_proxy            codeparrot         val bpb 0.5782
+base:d12_fb_proxy            codeparrot_dedup   val bpb 0.5877
+2026-12-14 15:35:56,294 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Loading model from /home/brodner/.cache/nanochat/base_checkpoints/d12_dedup_proxy with step 2520
+2026-12-14 15:35:57,327 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Building model with config: {'sequence_len': 1024, 'vocab_size': 32768, 'n_layer': 12, 'n_head': 6, 'n_kv_head': 6, 'n_embd': 768, 'window_pattern': 'L'}
+base:d12_dedup_proxy         fineweb_6          val bpb 1.0416
+base:d12_dedup_proxy         finemath           val bpb 0.7773
+base:d12_dedup_proxy         codeparrot         val bpb 0.5795
+base:d12_dedup_proxy         codeparrot_dedup   val bpb 0.5941
+written to results/dedup_code_bpb.json

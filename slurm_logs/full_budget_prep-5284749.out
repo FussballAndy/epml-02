@@ -1,0 +1,62 @@
+=== sft source 'gsm8k': {'registry': 'gsm8k'}
+[gsm8k] already built (fingerprint 041b5f20507a), skipping
+=== sft source 'mbpp': {'registry': 'mbpp'}
+[mbpp] already built (fingerprint b141a30b4cec), skipping
+=== sft source 'smoltalk': {'registry': 'smoltalk', 'max_docs': 46000}
+[smoltalk] already built (fingerprint 68317451f44f), skipping
+=== sft source 'tinygsm_200k': {'registry': 'tinygsm', 'max_docs': 200000}
+[tinygsm_200k] part 1/1: 679,633 unique documents, 1 contaminated
+[tinygsm_200k] built: {'raw': 696830, 'empty': 0, 'filtered': 0, 'duplicates': 17197, 'contaminated': 1, 'train': 200000, 'val': 500} -> /home/brodner/.cache/nanochat/data/sft/tinygsm_200k (fingerprint 8f93a52d8759)
+=== sft source 'metamathqa': {'registry': 'metamathqa'}
+Downloading https://huggingface.co/api/datasets/meta-math/MetaMathQA/parquet/default/train/0.parquet ...
+[metamathqa] part 1/1: 233,709 unique documents, 0 contaminated
+[metamathqa] built: {'raw': 240000, 'empty': 0, 'filtered': 0, 'duplicates': 6291, 'contaminated': 0, 'train': 233209, 'val': 500} -> /home/brodner/.cache/nanochat/data/sft/metamathqa (fingerprint 1fdb072cdec5)
+=== sft source 'magicoder': {'registry': 'magicoder'}
+Downloading https://huggingface.co/api/datasets/ise-uiuc/Magicoder-OSS-Instruct-75K/parquet/default/train/0.parquet ...
+[magicoder] part 1/1: 38,284 unique documents, 0 contaminated
+[magicoder] built: {'raw': 38284, 'empty': 0, 'filtered': 0, 'duplicates': 0, 'contaminated': 0, 'train': 37784, 'val': 500} -> /home/brodner/.cache/nanochat/data/sft/magicoder (fingerprint bd343186f6f0)
+
+Summary:
+       sft              gsm8k: train 7,100 | val 373 | duplicates 0 | contaminated 0 | fingerprint 041b5f20507a
+       sft               mbpp: train 446 | val 23 | duplicates 0 | contaminated 5 | fingerprint b141a30b4cec
+       sft           smoltalk: train 46,000 | val 500 | duplicates 129 | contaminated 5 | fingerprint 68317451f44f
+       sft       tinygsm_200k: train 200,000 | val 500 | duplicates 17,197 | contaminated 1 | fingerprint 8f93a52d8759
+       sft         metamathqa: train 233,209 | val 500 | duplicates 6,291 | contaminated 0 | fingerprint 1fdb072cdec5
+       sft          magicoder: train 37,784 | val 500 | duplicates 0 | contaminated 0 | fingerprint bd343186f6f0
+=== rl source 'gsm8k': {'registry': 'gsm8k'}
+[gsm8k] part 1/1: 7,471 unique documents, 0 contaminated
+[gsm8k] built: {'raw': 7473, 'empty': 0, 'filtered': 0, 'duplicates': 0, 'contaminated': 2, 'train': 7098, 'val': 373} -> /home/brodner/.cache/nanochat/data/rl/gsm8k (fingerprint e03f6abf66c5)
+=== rl source 'tinygsm': {'registry': 'tinygsm', 'max_docs': 50000}
+[tinygsm] part 1/1: 679,578 unique documents, 0 contaminated
+[tinygsm] built: {'raw': 696830, 'empty': 0, 'filtered': 0, 'duplicates': 17197, 'contaminated': 55, 'train': 50000, 'val': 500} -> /home/brodner/.cache/nanochat/data/rl/tinygsm (fingerprint 063b14ebd412)
+=== rl source 'mbpp': {'registry': 'mbpp'}
+[mbpp] part 1/1: 442 unique documents, 0 contaminated
+[mbpp] built: {'raw': 474, 'empty': 0, 'filtered': 0, 'duplicates': 0, 'contaminated': 32, 'train': 420, 'val': 22} -> /home/brodner/.cache/nanochat/data/rl/mbpp (fingerprint 8261ef1acc2f)
+
+Summary:
+        rl              gsm8k: train 7,098 | val 373 | duplicates 0 | contaminated 2 | fingerprint e03f6abf66c5
+        rl            tinygsm: train 50,000 | val 500 | duplicates 17,197 | contaminated 55 | fingerprint 063b14ebd412
+        rl               mbpp: train 420 | val 22 | duplicates 0 | contaminated 32 | fingerprint 8261ef1acc2f
+source              rows        tokens    mean truncated
+gsm8k              7,100     1,260,993     178         0
+mbpp                 446        71,360     160         0
+smoltalk          46,000    32,962,018     717    19,610
+tinygsm           21,000     5,094,783     243         0
+tinygsm_200k     200,000    48,513,832     243         8
+metamathqa       233,209    52,850,589     227         1
+magicoder         37,784    25,787,904     683     3,756
+2026-12-12 13:33:33,895 - nanochat.common - [32m[1mINFO[0m - Distributed world size: 1
+2026-12-12 13:33:33,898 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Loading model from /home/brodner/.cache/nanochat/chatsft_checkpoints/d12_math_code_long with step 85
+2026-12-12 13:33:35,473 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Building model with config: {'sequence_len': 1024, 'vocab_size': 32768, 'n_layer': 12, 'n_head': 6, 'n_kv_head': 6, 'n_embd': 768, 'window_pattern': 'L'}
+W1212 13:33:46.854000 1931433 .venv/lib/python3.10/site-packages/torch/_inductor/utils.py:1613] [1/0] Not enough SMs to use max_autotune_gemm mode
+2026-12-12 13:34:42,835 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Saved model parameters to: /home/brodner/.cache/nanochat/chatrl_checkpoints/rl_smoketest/model_000002.pt
+2026-12-12 13:34:42,836 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Saved metadata to: /home/brodner/.cache/nanochat/chatrl_checkpoints/rl_smoketest/meta_000002.json
+Autodetected device type: cuda
+RL budget: 2e+04 math tokens + 2e+04 code tokens | sources: ['gsm8k', 'tinygsm', 'mbpp']
+Step 1 | math | mean reward 0.074 | math 5e+04/2e+04 code 0/2e+04 tokens | 21s
+Step 2 | code | mean reward 0.191 | math 5e+04/2e+04 code 5.35e+04/2e+04 tokens | 40s
+Saved /home/brodner/.cache/nanochat/chatrl_checkpoints/rl_smoketest step 2: C_RL = 1.122e+14 FLOPs | cumulative 2.875e+18 (95.8% of budget)
+
+real	1m15.159s
+user	0m45.452s
+sys	0m18.051s

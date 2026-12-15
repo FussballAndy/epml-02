@@ -1,0 +1,8 @@
+{
+  "comment": "Pretraining mixture of the full-budget baseline (docs/full_budget_baseline.md): the starter kit's untuned example_math_code proportions (50/30/20), with FineWeb read from 'fineweb_6' (6 shards) because 'fineweb' (4 shards) is reserved for the fixed tokenizer. Identical to configs/mixtures/math_code_long.json. Weights are token proportions.",
+  "sources": {
+    "fineweb_6": 0.5,
+    "finemath": 0.3,
+    "codeparrot": 0.2
+  }
+}

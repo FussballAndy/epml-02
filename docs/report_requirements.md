@@ -1,0 +1,132 @@
+# Report requirements: tracking
+
+A reviewer suggested tracking three report requirements from early on:
+- **(a)** a decontamination analysis based on the manifests' `contaminated_removed`;
+- **(b)** a log of the total exploration compute;
+- **(c)** a discussion of the d12 vs d14/d16 trade-off.
+
+This file collects the material for each and is updated after every run. Last update: 2026-12-14.
+
+---
+
+## (a) Decontamination analysis
+
+**Method (course pipeline, `nanochat/datapipe.py`, not modifiable).** Every source is checked against the
+validation suite (`data/val/code_val.jsonl`, `math_val.jsonl`). A document is removed if it shares a 13-word
+n-gram with an evaluation item, or an 8-word n-gram for short items. Graders repeat the check against the hidden
+test suite. The RL problems are additionally excluded by a fixed list (`nanochat/rl_exclude.json`).
+
+**Removed documents per source** (from the manifests in `$NANOCHAT_BASE_DIR/data/*/manifest.json`, identical to
+`contaminated_removed` in `submission_full_budget/data_card.json`):
+
+| Part | Source | Raw docs | Exact dups removed | Contaminated removed | Evaluation subsets hit |
+|---|---|---|---|---|---|
+| pretrain | `fineweb` (tokenizer only) | 4,188,430 | 4,070 | 0 | – |
+| pretrain | `fineweb_6` | 6,275,704 | 9,303 | 0 | – |
+| pretrain | `finemath` | 1,465,520 | 0 | **14** | arithmetic 8, mbpp_easy 3, gsm8k_easy 2, python_math 1 |
+| pretrain | `codeparrot` | 477,028 | 4,750 | 0 | – |
+| pretrain | `codeparrot_dedup` | 477,028 | 0 (104,560 filtered first) | 0 | – |
+| sft | `gsm8k` | 7,473 | 0 | 0 | – |
+| sft | `mbpp` | 474 | 0 | **5** | mbpp_easy 5 |
+| sft | `metamathqa` | 240,000 | 6,291 | 0 | – |
+| sft | `tinygsm_200k` | 696,830 | 17,197 | **1** | gsm8k_easy 1 |
+| sft | `magicoder` | 38,284 | 0 | 0 | – |
+| sft | `smoltalk` | 460,341 | 129 | **5** | mbpp_easy 5 |
+| rl | `gsm8k` | 7,473 | 0 | 2 (fixed exclusion list) | – |
+| rl | `mbpp` | 474 | 0 | 32 (fixed exclusion list) | – |
+| rl | `tinygsm` | 696,830 | 17,197 | 55 (fixed exclusion list) | – |
+
+**Observations for the report:**
+- **Contamination is rare and concentrated in code.** 25 training documents were removed in total (14 + 11 in
+  pretraining and SFT), against 8.2M pretraining and ~525K SFT documents.
+- **MBPP's own non-test splits contained 5 problems of mbpp_easy (the MBPP test split).** Examples: "find the
+  median of two sorted arrays of same size" (mbpp_easy/397) and "split a string at uppercase letters"
+  (mbpp_easy/15). So "never the test split" does not mean "no test problems": MBPP has duplicate problems across
+  splits. SmolTalk contained 5 further mbpp_easy tasks.
+- **FineMath's 14 hits are mostly arithmetic items** (8): worksheet-like pages that contain the same short
+  arithmetic questions.
+- **CodeParrot and FineWeb had none,** at the n-gram level.
+
+**Limitations and open item:**
+- **Paraphrases can slip through.** N-gram matching does not catch reworded problems, and MetaMathQA and TinyGSM
+  consist largely of rewordings and LLM-generated problems. *Open:* run the MinHash near-duplicate comparison
+  (`scripts/near_dedup_analysis.py`, extended to SFT sources and `data/val/`) to find near-copies of evaluation
+  problems that the n-gram check misses.
+- **The hidden test suite is not checked by us.** Graders repeat decontamination against it.
+- **Earlier builds were overwritten.** The manifests of the first runs' builds (4/5/4 shards) were replaced when
+  sources were rebuilt. Each `submission_*/data_manifest.json` keeps the manifests of its own run.
+
+---
+
+## (b) Exploration compute log
+
+Account `brodner` only. Teammates' runs must be added. Training FLOPs are from the checkpoints' compute ledgers
+(as printed in the logs and `results/*.json`). Inference, evaluation and data preparation are not training FLOPs.
+
+| Job | Run | Hardware | Wall time | C_pretrain | C_SFT | C_RL | Notes |
+|---|---|---|---|---|---|---|---|
+| 5248521 | smoke test | MIG 1g.12gb | 0:09 | 1.98·10¹³ (all stages) | | | tiny model |
+| 5250943 | course baseline | L40S | 3:01 | 1.022·10¹⁸ | 3.45·10¹⁶ | 0 | score 6.7 |
+| 5265486 | + math & code mixture | L40S | 2:44 | 1.022·10¹⁸ | 3.45·10¹⁶ | 0 | score 11.2 |
+| 5279483 | math_code_long, failed | L40S | 0:51 | 0 | 0 | 0 | failed in the tokenizer check, before training |
+| 5281319 | math_code_long | L40S | 9:30 | 2.840·10¹⁸ | 3.45·10¹⁶ | 0 | score 12.9 |
+| 5284749 | full-budget prep (+ RL test) | MIG 2g.24gb | 0:07 | 0 | 0 | 1.12·10¹⁴ | |
+| 5284770 | full-budget baseline | L40S | 0:57 | (reused from 5281319) | 8.11·10¹⁶ | 2.12·10¹⁶ | score 23.0 (23.2 after SFT) |
+| 5313893 | near-dup analysis | L40S (CPU only) | 0:16 | 0 | 0 | 0 | MinHash, no model |
+| 5322109 | bpb script test | MIG 2g.24gb | 0:00 | 0 | 0 | 0 | evaluation only |
+| 5322118 | proxy baseline | L40S | 2:41 | 1.022·10¹⁸ | 8.11·10¹⁶ | 0 | score 22.3 |
+| 5322122 | proxy CodeParrot dedup | L40S | 2:55 | 1.022·10¹⁸ | 8.11·10¹⁶ | 0 | score 19.5 |
+| 5322123 | proxy bpb comparison | MIG 2g.24gb | 0:03 | 0 | 0 | 0 | evaluation only |
+| **Total** | | | **L40S 22.9 h, MIG 0.3 h** | **6.93·10¹⁸** | **3.47·10¹⁷** | **2.13·10¹⁶** | **7.30·10¹⁸ = 2.43 B** |
+
+- **The submitted model's own lineage is 2.94·10¹⁸ (98.1% of B)**, of which 2.84·10¹⁸ is the reused
+  pretraining of job 5281319. Exploration compute does not count toward B (project description, App. C), but
+  the report must state it.
+- **Declared C_data is 0 for every source.** No model was used for data selection; MinHash costs no model FLOPs.
+- **How to update:** append a row per job. FLOPs come from the job log
+  (`grep -E "C_(pretrain|SFT|RL)" slurm_logs/<job>.out`) and wall time from `sacct -j <job> -X -o Elapsed`.
+  Count pretraining that is reused (`SKIP_PRETRAIN=1`) only once.
+
+---
+
+## (c) d12 vs d14/d16: compute trade-off
+
+**Our decision so far:** d12 throughout. The data direction of the project description asks to keep model and
+schedule fixed, so that data effects are not confounded with scale (full-budget baseline, D1). The rubric (C)
+nevertheless asks for a discussion of the model size vs data trade-off.
+
+**Analytical comparison at full budget** (`python -m scripts.plan_budget --sweep 8,10,12,14,16,20 --sft-steps 200
+--rl-math-tokens 1e7 --rl-code-tokens 1e7`; each model pretrains on all budget left after SFT and RL):
+
+| Model | Width | Scaling params | FLOPs/token | Pretraining tokens | Tokens/param | SFT (200 steps) | RL (1e7+1e7) |
+|---|---|---|---|---|---|---|---|
+| d10 | 640 | 70M | 5.0·10⁸ | 5.9B | 84 | | |
+| **d12** (ours) | 768 | 110M | 7.7·10⁸ | 3.7B | **34** | 2.7% of B | 0.7% |
+| d14 | 896 | 164M | 1.14·10⁹ | 2.5B | **15** | 4.0% | 1.0% |
+| d16 | 1,024 | 235M | 1.61·10⁹ | 1.7B | **7.4** | 5.6% | 1.5% |
+
+d14 at full budget: `base_train --depth 14 --num-iterations 4769`. d16: `--num-iterations 3301`. Both fill 100% of
+B; leave a margin as in our baseline.
+
+**Arguments for discussion:**
+1. **Scaling-law view.** nanochat's tuned ratio is ~12 tokens per parameter (Chinchilla: ~20). At full budget,
+   d12 trains at 34 tokens/param, i.e. *beyond* compute-optimal, and d14 (15) is closest to it. For pretraining
+   loss alone, the budget is better spent on d14 than on more d12 tokens; d16 (7.4) would be under-trained.
+2. **Our own evidence agrees.** Extending d12 pretraining from 12 to 34 tokens/param improved bpb (0.422 →
+   0.399, course SFT) but not the validation score (22.3 → 23.2 with our SFT, within noise; baseline doc §4).
+   Extra d12 tokens have diminishing returns, as expected beyond the compute-optimal ratio.
+3. **Against larger models:**
+   - **Post-training gets more expensive.** SFT and RL cost per token scales with model size, so the same SFT
+     costs 4.0% of B at d14 and 5.6% at d16, instead of 2.7%. Our largest gain came from SFT data (+10 points).
+   - **Pretraining tokens fall** from 3.7B to 2.5B (d14) or 1.7B (d16).
+   - **Interaction with the data study:** with fewer pretraining tokens, each source is read less. Deduplicated
+     CodeParrot would then fit in one epoch at full budget (~0.8B document tokens needed at d14 vs ~1.0B
+     available), which removes the repetition problem of the dedup variant.
+4. **Inference is not budgeted.** A larger model's greedy decoding costs nothing in B, which favours larger models
+   for the score.
+
+**Evidence still missing:** no d14 or d16 run exists. A proxy-scale comparison would be misleading: at 36.8% of B,
+d14 gets only ~5.6 tokens/param, so the comparison would favour the smaller model by construction. A meaningful
+test is one full-budget d14 run (~9 h on one L40S, same data and SFT recipe as the full-budget baseline) against
+the existing d12 result (23.2 after SFT, 23.0 after RL). Given the deadline (Dec 17) and the queue, this is a
+decision for the team. Without it, (c) stays an analytical discussion supported by points 1–2.

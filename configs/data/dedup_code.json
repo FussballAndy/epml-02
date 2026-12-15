@@ -1,0 +1,19 @@
+{
+  "comment": "Data of the CodeParrot near-dedup experiment (docs/dedup_code_experiment.md): configs/data/full_budget.json plus 'codeparrot_dedup', the same 10 CodeParrot shards through the streaming MinHash near-dedup filter of my_filters.py. Everything else is identical to the full-budget baseline. Build with: python -m scripts.prepare_data --config configs/data/dedup_code.json",
+  "pretrain": {
+    "fineweb": {"registry": "fineweb", "num_shards": 4},
+    "fineweb_6": {"registry": "fineweb", "num_shards": 6},
+    "finemath": {"registry": "finemath", "num_shards": 14},
+    "codeparrot": {"registry": "codeparrot", "num_shards": 10},
+    "codeparrot_dedup": {"registry": "codeparrot", "num_shards": 10, "filter": "my_filters:codeparrot_near_dedup",
+                         "data_flops": 0, "notes": "MinHash near-dedup, word 5-grams, 112 perms, LSH 14x8, est. Jaccard >= 0.75, keep first; no model"}
+  },
+  "sft": {
+    "gsm8k": {"registry": "gsm8k"},
+    "mbpp": {"registry": "mbpp"},
+    "smoltalk": {"registry": "smoltalk", "max_docs": 46000},
+    "tinygsm_200k": {"registry": "tinygsm", "max_docs": 200000},
+    "metamathqa": {"registry": "metamathqa"},
+    "magicoder": {"registry": "magicoder"}
+  }
+}

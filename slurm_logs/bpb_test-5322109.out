@@ -1,0 +1,6 @@
+2026-12-14 12:33:44,569 - nanochat.common - [32m[1mINFO[0m - Distributed world size: 1
+2026-12-14 12:33:44,573 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Loading model from /home/brodner/.cache/nanochat/base_checkpoints/d12_math_code_long with step 7000
+2026-12-14 12:33:45,867 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Building model with config: {'sequence_len': 1024, 'vocab_size': 32768, 'n_layer': 12, 'n_head': 6, 'n_kv_head': 6, 'n_embd': 768, 'window_pattern': 'L'}
+Autodetected device type: cuda
+base:d12_math_code_long      codeparrot         val bpb 0.5154
+base:d12_math_code_long      fineweb_6          val bpb 1.0002

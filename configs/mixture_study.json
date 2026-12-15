@@ -1,0 +1,17 @@
+{
+  "comment": "Pretraining mixture study at d8 (docs/mixture_study.md). Each point is a pretraining mixture over the built sources of configs/data/full_budget.json; everything else is fixed. A = the full-budget baseline's mixture (anchor); M1-M7 = simplex-lattice {3,2} + centroid. Run with: bash runs/mixture_study.sh",
+  "sources": ["fineweb_6", "finemath", "codeparrot"],
+  "tag_prefix": "d8_mix_",
+  "points": {
+    "A":  [0.5, 0.3, 0.2],
+    "M1": [1.0, 0.0, 0.0],
+    "M2": [0.0, 1.0, 0.0],
+    "M3": [0.0, 0.0, 1.0],
+    "M4": [0.5, 0.5, 0.0],
+    "M5": [0.5, 0.0, 0.5],
+    "M6": [0.0, 0.5, 0.5],
+    "M7": [0.333333, 0.333333, 0.333334]
+  },
+  "run": {"depth": 8, "pt_iters": 1920, "pt_batch": 256, "sft_iters": 200, "sft_batch": 512, "rl_tokens": 0},
+  "transfer": {"depth": 12, "pt_iters": 2520, "tag": "d12_mix_best_proxy", "baseline_score_d12": 22.32, "baseline_tag_d12": "d12_fb_proxy"}
+}

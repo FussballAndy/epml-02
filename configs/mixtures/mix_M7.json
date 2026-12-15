@@ -1,0 +1,8 @@
+{
+ "comment": "Mixture study point M7 (configs/mixture_study.json)",
+ "sources": {
+  "fineweb_6": 0.333333,
+  "finemath": 0.333333,
+  "codeparrot": 0.333334
+ }
+}

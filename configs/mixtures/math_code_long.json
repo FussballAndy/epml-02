@@ -1,0 +1,8 @@
+{
+  "comment": "Mixture of runs/math_code_long.sh: that of configs/mixtures/baseline_math_code.json, with FineWeb read from 'fineweb_6' (6 shards) because 'fineweb' (4 shards) is reserved for the tokenizer. Weights are token proportions.",
+  "sources": {
+    "fineweb_6": 0.5,
+    "finemath": 0.3,
+    "codeparrot": 0.2
+  }
+}

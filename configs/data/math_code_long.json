@@ -1,0 +1,15 @@
+{
+  "comment": "Data for runs/math_code_long.sh: enough pretraining data for 7000 steps (3.67B tokens, ~5.6B document tokens before the packing crops) of the 50/30/20 mixture configs/mixtures/math_code_long.json, in ONE epoch per source. Per shard: FineWeb ~0.7B tokens (need ~2.8B), FineMath ~0.13B (need ~1.7B), CodeParrot ~0.15B (need ~1.1B; the catalog has only 10). 'fineweb' must stay at 4 shards, as in configs/data/baseline.json, because the fixed tokenizer trains on it: pretraining reads 'fineweb_6' (the same dataset, 6 shards) instead. Build with: python -m scripts.prepare_data --config configs/data/math_code_long.json",
+  "pretrain": {
+    "fineweb": {"registry": "fineweb", "num_shards": 4},
+    "fineweb_6": {"registry": "fineweb", "num_shards": 6},
+    "finemath": {"registry": "finemath", "num_shards": 14},
+    "codeparrot": {"registry": "codeparrot", "num_shards": 10}
+  },
+  "sft": {
+    "gsm8k": {"registry": "gsm8k"},
+    "mbpp": {"registry": "mbpp"},
+    "tinygsm": {"registry": "tinygsm", "max_docs": 21000},
+    "smoltalk": {"registry": "smoltalk", "max_docs": 46000}
+  }
+}

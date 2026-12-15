@@ -1,0 +1,66 @@
+Resolved 156 packages in 4ms
+Checked 94 packages in 35ms
+ words changed  true Jaccard  est. Jaccard  LSH detection
+            0%         1.000         1.000         100.0%
+            1%         0.906         0.905         100.0%
+            3%         0.751         0.752          77.7%
+            5%         0.630         0.631          29.0%
+           10%         0.417         0.419           1.0%
+           20%         0.193         0.194           0.0%
+unrelated documents: 0 candidate pairs among 300 (expected 0)
+numpy banding vs datasketch.MinHashLSH on 244 documents: 155 vs 155 clusters, identical partition: True
+43 files of ['fineweb_6', 'finemath', 'codeparrot'], 8 workers
+  fineweb_6 file 5: 200,000 docs (136s)
+  fineweb_6 file 4: 200,000 docs (137s)
+  fineweb_6 file 3: 200,000 docs (138s)
+  fineweb_6 file 6: 200,000 docs (138s)
+  fineweb_6 file 1: 200,000 docs (138s)
+  fineweb_6 file 7: 200,000 docs (139s)
+  fineweb_6 file 0: 200,000 docs (139s)
+  fineweb_6 file 2: 200,000 docs (139s)
+  fineweb_6 file 8: 200,000 docs (274s)
+  fineweb_6 file 10: 200,000 docs (275s)
+  fineweb_6 file 9: 200,000 docs (275s)
+  fineweb_6 file 11: 200,000 docs (276s)
+  fineweb_6 file 12: 200,000 docs (278s)
+  fineweb_6 file 15: 200,000 docs (278s)
+  fineweb_6 file 13: 200,000 docs (278s)
+  fineweb_6 file 14: 200,000 docs (279s)
+  fineweb_6 file 16: 200,000 docs (412s)
+  fineweb_6 file 18: 200,000 docs (412s)
+  fineweb_6 file 17: 200,000 docs (413s)
+  fineweb_6 file 19: 200,000 docs (415s)
+  fineweb_6 file 20: 200,000 docs (416s)
+  fineweb_6 file 21: 200,000 docs (417s)
+  fineweb_6 file 22: 200,000 docs (418s)
+  fineweb_6 file 23: 200,000 docs (418s)
+  fineweb_6 file 31: 64,401 docs (463s)
+  fineweb_6 file 24: 200,000 docs (550s)
+  fineweb_6 file 26: 200,000 docs (550s)
+  fineweb_6 file 25: 200,000 docs (552s)
+  fineweb_6 file 27: 200,000 docs (554s)
+  fineweb_6 file 28: 200,000 docs (555s)
+  fineweb_6 file 30: 200,000 docs (555s)
+  fineweb_6 file 29: 200,000 docs (558s)
+  finemath file 7: 63,506 docs (625s)
+  finemath file 0: 200,000 docs (674s)
+  finemath file 2: 200,000 docs (756s)
+  finemath file 1: 200,000 docs (757s)
+  finemath file 3: 200,000 docs (758s)
+  finemath file 5: 200,000 docs (764s)
+  finemath file 4: 200,000 docs (764s)
+  finemath file 6: 200,000 docs (765s)
+  codeparrot file 2: 70,278 docs (842s)
+  codeparrot file 0: 200,000 docs (864s)
+  codeparrot file 1: 200,000 docs (914s)
+signatures of 8,198,185 documents: 916s
+LSH candidate pairs: 327,225, 222,608 with estimated Jaccard >= 0.75 (940s)
+
+source             docs |        removable (LSH) |   removable (verified)
+                        |     docs  %docs %chars |     docs  %docs %chars
+fineweb_6     6,264,401 |   12,669  0.20%  0.14% |    4,353  0.07%  0.08%
+finemath      1,463,506 |   87,539  5.98%  6.75% |   55,254  3.78%  4.15%
+codeparrot      470,278 |  126,556 26.91% 37.13% |  105,194 22.37% 33.26%
+MIXTURE       8,198,185 |  227,434  2.77%  7.44% |  165,234  2.02%  6.19%
+clusters spanning sources (verified): {'fineweb_6+finemath': 404, 'finemath+codeparrot': 17}
+written to results/near_dedup.json (946s)

@@ -5,6 +5,7 @@ description = "CS-433 Project 2 (Option A): compute-limited LLM training for mat
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
+    "datasketch>=2.0.0",
     "filelock>=3.19.0",
     "kernels>=0.11.7",
     "numpy>=1.26.0",
@@ -12,6 +13,7 @@ dependencies = [
     "pyarrow>=21.0.0",
     "requests>=2.31.0",
     "rustbpe>=0.1.0",
+    "scipy>=1.15.3",
     "tiktoken>=0.11.0",
     "torch==2.9.1",
     "wandb>=0.21.3",

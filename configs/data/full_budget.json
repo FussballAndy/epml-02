@@ -1,0 +1,17 @@
+{
+  "comment": "Data of the FULL-BUDGET BASELINE (runs/full_budget.sh, decisions in docs/full_budget_baseline.md). Pretraining sources are identical to configs/data/math_code_long.json. 'fineweb' (4 shards) is only for the fixed tokenizer; pretraining reads 'fineweb_6'. SFT sources are built large; how much of each is used is set by the SFT mixture in the runner. Build with: python -m scripts.prepare_data --config configs/data/full_budget.json",
+  "pretrain": {
+    "fineweb": {"registry": "fineweb", "num_shards": 4},
+    "fineweb_6": {"registry": "fineweb", "num_shards": 6},
+    "finemath": {"registry": "finemath", "num_shards": 14},
+    "codeparrot": {"registry": "codeparrot", "num_shards": 10}
+  },
+  "sft": {
+    "gsm8k": {"registry": "gsm8k"},
+    "mbpp": {"registry": "mbpp"},
+    "smoltalk": {"registry": "smoltalk", "max_docs": 46000},
+    "tinygsm_200k": {"registry": "tinygsm", "max_docs": 200000},
+    "metamathqa": {"registry": "metamathqa"},
+    "magicoder": {"registry": "magicoder"}
+  }
+}

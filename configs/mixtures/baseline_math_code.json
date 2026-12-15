@@ -1,0 +1,8 @@
+{
+  "comment": "Baseline pretraining mixture plus math (FineMath) and code (CodeParrot). Weights are token proportions.",
+  "sources": {
+    "fineweb": 0.5,
+    "finemath": 0.3,
+    "codeparrot": 0.2
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "comment": "Pretraining mixture of the CodeParrot near-dedup experiment (docs/dedup_code_experiment.md): configs/mixtures/full_budget.json with 'codeparrot' replaced by 'codeparrot_dedup'. Same token proportions. Weights are token proportions.",
+  "sources": {
+    "fineweb_6": 0.5,
+    "finemath": 0.3,
+    "codeparrot_dedup": 0.2
+  }
+}
