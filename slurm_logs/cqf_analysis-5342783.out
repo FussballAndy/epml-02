@@ -1,0 +1,37 @@
+2026-12-16 07:48:55,551 - nanochat.common - [32m[1mINFO[0m - Distributed world size: 1
+2026-12-16 07:48:55,554 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Loading model from /home/brodner/.cache/nanochat/base_checkpoints/d8_mix_A with step 1920
+2026-12-16 07:48:55,891 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Building model with config: {'sequence_len': 1024, 'vocab_size': 32768, 'n_layer': 8, 'n_head': 4, 'n_kv_head': 4, 'n_embd': 512, 'window_pattern': 'L'}
+Autodetected device type: cuda
+base:d8_mix_A                fineweb_6          val bpb 1.1509
+base:d8_mix_A                finemath           val bpb 0.8992
+base:d8_mix_A                codeparrot         val bpb 0.6979
+2026-12-16 07:49:32,098 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Loading model from /home/brodner/.cache/nanochat/base_checkpoints/d8_cqf_minilm256_k50 with step 1920
+2026-12-16 07:49:32,293 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Building model with config: {'sequence_len': 1024, 'vocab_size': 32768, 'n_layer': 8, 'n_head': 4, 'n_kv_head': 4, 'n_embd': 512, 'window_pattern': 'L'}
+base:d8_cqf_minilm256_k50    fineweb_6          val bpb 1.1588
+base:d8_cqf_minilm256_k50    finemath           val bpb 0.8953
+base:d8_cqf_minilm256_k50    codeparrot         val bpb 0.6936
+2026-12-16 07:50:07,870 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Loading model from /home/brodner/.cache/nanochat/base_checkpoints/d8_cqf_minilm256_k25 with step 1920
+2026-12-16 07:50:07,971 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Building model with config: {'sequence_len': 1024, 'vocab_size': 32768, 'n_layer': 8, 'n_head': 4, 'n_kv_head': 4, 'n_embd': 512, 'window_pattern': 'L'}
+base:d8_cqf_minilm256_k25    fineweb_6          val bpb 1.1713
+base:d8_cqf_minilm256_k25    finemath           val bpb 0.8904
+base:d8_cqf_minilm256_k25    codeparrot         val bpb 0.6888
+2026-12-16 07:50:43,419 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Loading model from /home/brodner/.cache/nanochat/base_checkpoints/d8_cqf_minilm256_k10 with step 1920
+2026-12-16 07:50:43,521 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Building model with config: {'sequence_len': 1024, 'vocab_size': 32768, 'n_layer': 8, 'n_head': 4, 'n_kv_head': 4, 'n_embd': 512, 'window_pattern': 'L'}
+base:d8_cqf_minilm256_k10    fineweb_6          val bpb 1.1902
+base:d8_cqf_minilm256_k10    finemath           val bpb 0.8848
+base:d8_cqf_minilm256_k10    codeparrot         val bpb 0.6818
+2026-12-16 07:51:18,932 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Loading model from /home/brodner/.cache/nanochat/base_checkpoints/d8_cqf_hash_k25 with step 1920
+2026-12-16 07:51:19,042 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Building model with config: {'sequence_len': 1024, 'vocab_size': 32768, 'n_layer': 8, 'n_head': 4, 'n_kv_head': 4, 'n_embd': 512, 'window_pattern': 'L'}
+base:d8_cqf_hash_k25         fineweb_6          val bpb 1.1769
+base:d8_cqf_hash_k25         finemath           val bpb 0.8896
+base:d8_cqf_hash_k25         codeparrot         val bpb 0.6881
+written to results/cqf_bpb.json
+| Run | k | C_data | FineWeb tokens kept | arithmetic | gsm8k_easy | python_math | mbpp_easy | Score | Δ | bpb fineweb_6 | bpb finemath | bpb codeparrot |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| d8_mix_A | 100% | 0.00e+00 | all | 4.0 | 7.5 | 39.5 | 2.2 | 13.3 | – | 1.1509 | 0.8992 | 0.6979 |
+| d8_cqf_minilm256_k50 | 50% | 3.01e+16 | 2.37B | 1.5 | 14.3 | 40.0 | 2.2 | 14.5 | +1.2 | 1.1588 | 0.8953 | 0.6936 |
+| d8_cqf_minilm256_k25 | 25% | 3.01e+16 | 1.26B | 3.5 | 10.2 | 39.5 | 1.1 | 13.6 | +0.3 | 1.1713 | 0.8904 | 0.6888 |
+| d8_cqf_minilm256_k10 | 10% | 3.01e+16 | 0.54B | 3.5 | 14.3 | 44.5 | 1.1 | 15.8 | +2.6 | 1.1902 | 0.8848 | 0.6818 |
+| d8_cqf_hash_k25 | 25% | 4.64e+09 | 1.08B | 5.0 | 15.6 | 41.0 | 3.3 | 16.2 | +2.9 | 1.1769 | 0.8896 | 0.6881 |
+
+Score differences below 3 points are inconclusive (docs/cqf_experiment.md, decision rule). Bpb: lower is better.

@@ -1,0 +1,19 @@
+{
+  "comment": "SFT code ablation (docs/sft_code_rl_ablation.md): the full-budget data plus 'magicoder_fit', Magicoder without the 9.9% of conversations that chat_sft would truncate at 1025 tokens (my_filters:fits_sft_row). Pretraining sources are unchanged (the ablation reuses the d12_full_budget base checkpoint).",
+  "pretrain": {
+    "fineweb": {"registry": "fineweb", "num_shards": 4},
+    "fineweb_6": {"registry": "fineweb", "num_shards": 6},
+    "finemath": {"registry": "finemath", "num_shards": 14},
+    "codeparrot": {"registry": "codeparrot", "num_shards": 10}
+  },
+  "sft": {
+    "gsm8k": {"registry": "gsm8k"},
+    "mbpp": {"registry": "mbpp"},
+    "smoltalk": {"registry": "smoltalk", "max_docs": 46000},
+    "tinygsm_200k": {"registry": "tinygsm", "max_docs": 200000},
+    "metamathqa": {"registry": "metamathqa"},
+    "magicoder": {"registry": "magicoder"},
+    "magicoder_fit": {"registry": "magicoder", "filter": "my_filters:fits_sft_row", "data_flops": 0,
+                      "notes": "Magicoder minus conversations longer than one SFT row (1025 tokens), which chat_sft would truncate mid-answer"}
+  }
+}

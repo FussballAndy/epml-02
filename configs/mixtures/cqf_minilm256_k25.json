@@ -1,0 +1,8 @@
+{
+ "comment": "CQF experiment (docs/cqf_experiment.md): full_budget.json with fineweb_6 replaced by its top 25% under 'minilm256'.",
+ "sources": {
+  "fineweb_cqf_minilm256_k25": 0.5,
+  "finemath": 0.3,
+  "codeparrot": 0.2
+ }
+}

@@ -1,0 +1,7 @@
+{
+  "comment": "Final submission pretraining mixture: point M6 of the mixture study (docs/mixture_study.md section 7): no web data, FineMath 50% / CodeParrot 50%. Best of 8 mixtures at d8 (17.8 vs 13.3 for the baseline 50/30/20) and better than the baseline mixture at d12 proxy scale (24.6 vs 22.3). A frozen copy of configs/mixtures/mixture_best.json, which scripts/mixture_fit.py rewrites.",
+  "sources": {
+    "finemath": 0.5,
+    "codeparrot": 0.5
+  }
+}

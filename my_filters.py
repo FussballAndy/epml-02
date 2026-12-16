@@ -14,6 +14,9 @@ cqf_<tier>_k<k>: classifier-based quality filtering of FineWeb (docs/cqf_experim
 k% of the documents by the score of a logistic regression (HQ = FineMath + CodeParrot). The scores are computed
 beforehand, in GPU batches, by `python -m scripts.cqf score --tier <tier>`; the filter looks up its keep-mask.
 The classifier's FLOPs are declared as data_flops in configs/data/cqf.json.
+
+fits_sft_row: keeps an SFT conversation only if it fits completely in one SFT row of 1025 tokens (SFT code ablation,
+docs/sft_code_rl_ablation.md D1; used by configs/data/sft_code.json for magicoder_fit). No model: data_flops = 0.
 """
 import os
 
@@ -100,3 +103,22 @@ cqf_minilm256_k50 = _KeepMask("minilm256", 50)
 cqf_minilm256_k25 = _KeepMask("minilm256", 25)
 cqf_minilm256_k10 = _KeepMask("minilm256", 10)
 cqf_hash_k25 = _KeepMask("hash", 25)
+
+
+# -----------------------------------------------------------------------------
+# fits_sft_row: keep an SFT conversation only if it fits COMPLETELY in one SFT row. chat_sft truncates every
+# conversation to max_seq_len + 1 = 1025 tokens (the d12 context), so a longer one is trained on as a prefix: an answer
+# cut off mid-program that never reaches <|assistant_end|>. For Magicoder this is 3,756 of 37,784 conversations (9.9%,
+# scripts/sft_token_stats.py). Rendering is exactly chat_sft's (tokenizer.render_conversation). No model: data_flops = 0.
+
+SFT_ROW_CAPACITY = 1024 + 1
+_tokenizer = None
+
+
+def fits_sft_row(document, record):
+    global _tokenizer
+    if _tokenizer is None:
+        from nanochat.tokenizer import get_tokenizer
+        _tokenizer = get_tokenizer()
+    ids, _ = _tokenizer.render_conversation(document, max_tokens=10 * SFT_ROW_CAPACITY)
+    return len(ids) < SFT_ROW_CAPACITY # sft_token_stats counts len(ids) >= capacity as truncated

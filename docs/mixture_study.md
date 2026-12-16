@@ -127,12 +127,207 @@ GPU slice checked d8 pretraining with batch 256, SFT with batch 512 on the d8 ch
 - **Possible floor effects at d8:** scores of near 0% on some subsets carry little information, which is why bpb
   is reported as well.
 - **The full-budget submission keeps the baseline mixture.** The deadline does not leave time for a full-budget run
-  of a new mixture, so this study is an analysis for the report.
+  of a new mixture, so this study is an analysis for the report. *(Superseded: the full-budget run of M6 did fit,
+  and M6 is the final recipe, §7.5.)*
 
 ## 7. Results
 
-*Pending. Submitted 2026-12-15:*
-- *runs: A 5340320, M1 5340321, M2 5340322, M3 5340323, M4 5340324, M5 5340325, M6 5340326, M7 5340327;*
-- *analysis 5340328; d12 transfer 5340329.*
+Jobs (2026-12-15):
+- runs: A 5340320, M1 5340321, M2 5340322, M3 5340323, M4 5340324, M5 5340325, M6 5340326, M7 5340327; each took
+  about 34 min on an L40S;
+- analysis 5340328; d12 transfer 5340329 (2 h 41 min).
 
-*Logs: `slurm_logs/mix_*-<job>.out`, `slurm_logs/mix_analysis-5340328.out`, `slurm_logs/mix_transfer_d12-5340329.out`.*
+All jobs completed. Logs: `slurm_logs/mix_*-<job>.out`. Data: `results/d8_mix_*_sft.json`,
+`results/mixture_study_bpb.json`, `results/mixture_fit.{json,md}`, `results/d12_mix_best_proxy_sft.json`,
+`results/mixture_transfer_bpb.json`. Compute per d8 run: C_pretrain 1.520·10¹⁷ + C_SFT 3.17·10¹⁶.
+
+### 7.1 d8 results
+
+Sorted by score. Bpb is the base model's, on the fixed val split of each source (2²¹ tokens).
+
+| Point | web / math / code | **Score** | mbpp_easy | python_math | arithmetic | gsm8k_easy | bpb web | bpb math | bpb code |
+|---|---|---|---|---|---|---|---|---|---|
+| **M6** | 0 / 50 / 50 | **17.8** | 3.3 | 43.0 | 8.5 | 16.3 | 1.497 | 0.828 | 0.574 |
+| M2 | 0 / 100 / 0 | 15.8 | 2.2 | 40.0 | 4.5 | 16.3 | 1.474 | **0.797** | 1.366 |
+| M4 | 50 / 50 / 0 | 15.5 | 0.0 | 45.0 | 4.0 | 12.9 | 1.158 | 0.865 | 1.335 |
+| M5 | 50 / 0 / 50 | 14.0 | 2.2 | 37.0 | 4.0 | 12.9 | 1.139 | 1.295 | 0.610 |
+| M3 | 0 / 0 / 100 | 13.5 | 1.1 | 35.5 | 8.0 | 9.5 | 1.937 | 1.526 | **0.453** |
+| M1 | 100 / 0 / 0 | 13.5 | 1.1 | 39.5 | 4.5 | 8.8 | **1.121** | 1.501 | 1.726 |
+| M7 | 33 / 33 / 33 | 13.3 | 1.1 | 39.0 | 1.0 | 12.2 | 1.170 | 0.878 | 0.638 |
+| A (baseline) | 50 / 30 / 20 | 13.3 | 2.2 | 39.5 | 4.0 | 7.5 | 1.151 | 0.899 | 0.698 |
+
+Scores span 13.3–17.8. The noise of a single score is about 1.1 points (SE of a difference about 1.6), so most
+points are indistinguishable. Two patterns stand out:
+- **The three points without web data (M2, M3, M6) include the two best.** Both of the top two have 50–100% math.
+- **Every mixture with FineWeb at ≥ 33% scores ≤ 15.5.** A and M7, the two most "balanced" mixtures, are the worst.
+
+**Fit (rule of §3).** LOO RMSE for the score: mean only 1.73, linear Scheffé 1.84, quadratic 13.6. No mixture model
+predicts the score better than its mean. With the noise of single d8 runs, the eight points do not support a smooth
+response surface. So, by the pre-registered rule, the transfer mixture is the **best observed point, M6 (0 / 50 /
+50)**, not a model optimum. The bpb surfaces, which are far less noisy, are well fitted by the quadratic model (LOO
+RMSE 0.14 for web and 0.19 for math, vs 0.31 and 0.33 for the mean). Each source's bpb is, as expected, lowest where
+its share is highest. The bpb optima do not tell us which mixture *scores* best: the math family is the closest
+link, and its linear model is the only informative score model (LOO 2.10 vs 2.34 for the mean), with its optimum at
+pure FineMath.
+
+### 7.2 d12 transfer (D7)
+
+M6 trained at d12 proxy scale (2,520 steps, same SFT, no RL), compared with the baseline mixture A at the same
+scale (`d12_fb_proxy`):
+
+| d12 proxy (36.8% of B) | mbpp_easy | python_math | arithmetic | gsm8k_easy | code family | math family | **final** |
+|---|---|---|---|---|---|---|---|
+| A 50 / 30 / 20 | 4.4 | 52.5 | 4.5 | 27.9 | 28.4 | 16.2 | 22.32 |
+| **M6** 0 / 50 / 50 | **7.7** | **55.5** | **12.0** | 23.1 | **31.6** | **17.6** | **24.58** |
+
+A family score is the mean of its two subsets, and the final score is the mean of the two families. Each subset is
+therefore 25% of the final score.
+
+| d12 base model bpb | web | math | code |
+|---|---|---|---|
+| A | **1.042** | 0.777 | 0.578 |
+| M6 | 1.379 (+32%) | **0.709** (−9%) | **0.461** (−20%) |
+
+**Reading:**
+- **Direction:** M6 beats A at d12 by **+2.3 points** (24.6 vs 22.3). The direction of the d8 result holds: at d8
+  the gap was +4.5.
+- **Size:** the gap is below the pre-registered 3-point threshold (§4), so by our rule the transfer is *not
+  established at our resolution*. +2.3 is about 1.4 SE of a difference, suggestive but not significant.
+- **Where it comes from:**
+  - mbpp_easy rises from 4 to 7 of 91. That is the largest mbpp_easy count of any of our models, at about a third
+    of the budget. It is the only lever that has moved mbpp_easy at all (cf. `sft_code_rl_ablation.md` §7.5).
+  - python_math +3.0 and arithmetic +7.5.
+  - gsm8k_easy −4.8 (−7 problems). Word problems are the subset most likely to need general (web) language.
+- **Bpb:** dropping web data costs 32% bpb on web text, but improves math and code bpb by 9% and 20%. Our score
+  does not measure general language, so it does not penalize that loss. A model for general use would.
+- **Repetition:** at d12 proxy scale M6 reads each source for less than one epoch (log epoch counters: finemath = 1,
+  codeparrot = 1 at the end; 0.89 epochs of CodeParrot by §7.4), so there is no repetition confound.
+
+### 7.3 Conclusions
+
+1. **The course's 50/30/20 mixture is not a good choice for a math/code score.** It is among the worst of eight
+   mixtures at d8, and it loses to 0/50/50 at d12 as well (+4.5 and +2.3 points).
+2. **Web data is not needed for this evaluation.** The best mixtures at d8 and at d12 have no FineWeb. The
+   FineMath + CodeParrot mixture gives the best mbpp_easy and python_math we have measured. The price is general
+   language ability (web bpb +32%), which the score does not measure. The report must state this trade-off.
+3. **A response-surface model is not identifiable from single d8 runs.** The noise (≈1.1 points) is as large as the
+   differences between mixtures. Replicates (seeds), or a larger proxy, would be needed for a Scheffé fit. The bpb
+   surfaces fit well, which confirms that the design itself is sound.
+4. **Transfer d8 → d12:** same direction and same winner over the anchor, smaller gap (+4.5 → +2.3). This is
+   consistent with mixture rankings transferring across scale (RegMix), but our evidence is one comparison at d12.
+5. **Full budget (§7.5): M6 is our final recipe.** 31.93 after math-only RL, against 24.27 for the baseline
+   recipe with the same RL (+7.7). It reads CodeParrot about 2.5 times and FineMath about 2.4 times (§7.4). The
+   repetition did not prevent a large gain from full-length pretraining (+5.3 over the M6 proxy).
+6. **Mixture weights are shares of the tokens *read*, not of the tokens *trained on*** (§7.4). The baseline's
+   "20% code" is about 7% of its trained tokens, and M6's "50% code" about 28%. Every mixture in this study must be
+   reported with both numbers.
+
+### 7.4 What the model actually trains on: mixture weights vs trained tokens
+
+*Added after the results, while the full-budget M6 run was being planned; not part of the pre-registered design.*
+
+**Mechanism.** The pretraining loader (`nanochat/dataloader.py`, `tokenizing_distributed_data_loader_bos_bestfit`)
+packs documents into rows of 1,025 tokens:
+- each row starts with BOS and is filled with whole documents chosen by best fit;
+- when no buffered document fits the remaining space, the shortest one is cropped to fill the row, and the rest of
+  that document is **discarded** (`doc[:remaining]`);
+- the mixture sampler balances `source_tokens`, the full tokenized length of every document *read*, cropped tails
+  included (the loader's docstring: "token proportions ... measured before packing").
+
+A source of long documents therefore loses a large part of every document. It still gets its full nominal share of
+tokens read, but a much smaller share of tokens trained.
+
+**Measurement.** Every base checkpoint stores the loader state with the tokens read per source
+(`meta_*.json`, `dataloader_state_dict.tokens`). The number of tokens trained is steps × batch × 1,024. The two
+pure-source d8 runs give each source's *yield*, the fraction of read tokens that is trained on:
+
+| run | source | tokens read | tokens trained | yield |
+|---|---|---|---|---|
+| M3 (d8, 1,920 × 256 × 1,024) | CodeParrot | 2.853B | 0.503B | **0.176** |
+| M2 (d8, same) | FineMath | 1.128B | 0.503B | **0.446** |
+| d12_math_code_long (7,000 × 512 × 1,024) | FineWeb (solved from the other two) | 3.681B | 2.426B | ≈ **0.66** |
+
+Context: CodeParrot files average 10.4K characters, about 5,000 tokens at 2.06 characters per token. Our FineWeb
+tokenizer is inefficient on code (FineMath: 3.01 characters per token). Most CodeParrot files are therefore cropped
+to the first row-sized piece.
+
+**Validation.** The d8 yields predict the d12 M6 proxy without any fitting: 2.122B × 0.176 + 2.122B × 0.446 =
+1.320B tokens trained, against 1.321B actual (2,520 × 512 × 1,024). M3's epoch counter also gives the size of
+CodeParrot directly: one epoch = 2.853B × 1,598 / 1,920 = **2.37B tokens read** (the counter turns 2 at step 1,598).
+That agrees with the 2.37B estimated from its 4.88B characters.
+
+**Trained-token composition** (yields applied to the tokens read):
+
+| mixture | nominal web / math / code (tokens read) | trained web / math / code |
+|---|---|---|
+| A, baseline (d12 full budget) | 50 / 30 / 20 | **66 / 27 / 7** |
+| M6 (d12 proxy) | 0 / 50 / 50 | **0 / 72 / 28** |
+| M3 | 0 / 0 / 100 | 0 / 0 / 100 |
+| M7 | 33 / 33 / 33 | ≈ 52 / 35 / 14 |
+
+**Repetition, corrected.** Epochs depend on tokens *read*, so they are higher than our earlier estimates, which
+divided tokens *trained* by a guessed source size:
+- d8 study (D3): the claim "every source is read for less than one epoch" was wrong for M3. It read CodeParrot
+  1.2 times (epoch 2 from step 1,598). All other d8 points stayed below one epoch.
+- d12 proxy M6: 0.89 epochs of each source.
+- **Full-budget M6** (7,000 steps): 3.670B / (0.176 + 0.446) = 5.90B tokens read per source, so about **2.5 epochs
+  of CodeParrot** and about 2.4 epochs of FineMath (FineMath size estimated from characters: ~2.44B tokens). Because
+  cropping keeps the *start* of a file, later epochs mostly re-read the same file openings. Up to ~4 epochs,
+  repetition is close to fresh data in Muennighoff et al. (2023), so we expect a small effect. We have not measured it.
+
+**Consequences:**
+1. **Interpretation of the study.** The mixture axes are shares of tokens read. The comparison of *recipes* stays
+   valid: each point is a reproducible loader setting, and the ranking holds. But "0/50/50 is best" means
+   "72% math / 28% code of trained tokens is best". The report has to say so.
+2. **The baseline is less code-heavy than its config suggests.** 7% code, not 20%.
+3. **No-repetition variant of M6.** Stopping when CodeParrot is used up would take 2.37B × (0.176 + 0.446) = 1.48B
+   tokens trained, about 2,800 steps (C_pretrain ≈ 1.14·10¹⁸, 38% of B). The d12 proxy M6 (2,520 steps, 0.89 epochs,
+   24.58 without RL) is very close to that run. On the baseline mixture, going from proxy length to full budget added
+   +0.9, within noise (`full_budget_baseline.md` §4). **Expectation:** the full-budget M6 scores about the same as the
+   proxy M6, for about 2.7 times the compute. Test: compare `results/d12_final_sft.json` with 24.58 (both SFT, no RL).
+   **Refuted by the full-budget run (§7.5): 29.91 vs 24.58.**
+4. **Lever not used (future work).** `nanochat/dataloader.py` is not on the do-not-modify list. Putting cropped
+   remainders back into the buffer would raise CodeParrot's yield from 0.18 towards 1. That is about 5.6 times more
+   distinct code per epoch, and the mixture weights would then mean trained shares. It is a training-code change, too
+   late to evaluate before the deadline.
+
+### 7.5 Full-budget run of M6 (the final recipe)
+
+Job 5342463 (`runs/final.sh`: M6 at full budget, baseline SFT mixture, math-only RL 2e7 + 0; 7 h 23 min on one
+L40S, faster than the 10.5 h we estimated). `runs/full_budget.sh` is unchanged as the baseline. Results:
+`results/d12_final_{sft,rl}.json`, package `submission_final/`.
+
+| model | pretraining | C_total (of B) | mbpp_easy | python_math | arithmetic | gsm8k_easy | **final** |
+|---|---|---|---|---|---|---|---|
+| full-budget baseline, SFT | 50/30/20, 7,000 steps | 97.4% | 4.4 | 51.0 | 10.0 | 27.2 | 23.15 |
+| full-budget baseline + math-only RL (R1) | 50/30/20, 7,000 steps | 98.1% | 1.1 | 52.5 | 11.5 | 32.0 | 24.27 |
+| M6 proxy, SFT | 0/50/50, 2,520 steps | 36.8% | 7.7 | 55.5 | 12.0 | 23.1 | 24.58 |
+| **M6 full budget, SFT** | 0/50/50, 7,000 steps | 97.4% | 4.4 | **63.5** | 15.0 | 36.7 | **29.91** |
+| **M6 full budget + math-only RL (submitted)** | 0/50/50, 7,000 steps | **98.07%** | 3.3 | 60.5 | **26.5** | **37.4** | **31.93** |
+
+All scores are L40S evaluations, single runs.
+
+**Findings:**
+1. **M6 at full budget beats the baseline recipe by +6.8 points after SFT (29.91 vs 23.15) and by +7.7 points after
+   RL (31.93 vs 24.27).** This is 4–5 SE of a difference, the largest effect in our study, and far beyond the
+   3-point threshold.
+2. **Our prediction in §7.4 (3) was wrong.** We expected the full-budget M6 to score about the same as the proxy M6
+   (24.58), by analogy with the baseline mixture, which gained only +0.9 from 2.8× more pretraining. M6 instead
+   gained **+5.3** (24.58 → 29.91). Longer pretraining pays off for the math/code mixture but hardly for the
+   web-heavy one. A plausible reading: web text, 66% of the baseline's trained tokens, saturates the score early,
+   while more math and code keeps improving it at d12. This is an interpretation; we have no intermediate
+   checkpoints to test it.
+3. **About 2.5 epochs of repetition did not prevent the gain.** The epoch counters confirm the §7.4 prediction:
+   CodeParrot starts its 2nd epoch at step 2,824 (predicted ≈ 2,800) and its 3rd at 5,651. FineMath starts its 2nd
+   at 2,880 and 3rd at 5,762. More than half of the training therefore re-reads data, as predicted, and the gain
+   came anyway (consistent with Muennighoff et al. 2023 for ≤ 4 epochs). Whether *unique* data would have been even
+   better cannot be tested: the catalog has no more CodeParrot.
+4. **Math-only RL adds +2.0 on top of M6** (29.91 → 31.93). This time mainly arithmetic improves (15.0 → 26.5).
+   python_math and mbpp_easy drop slightly (−3.0, −1 problem), as with the baseline. It agrees with the RL decision
+   in `sft_code_rl_ablation.md` §7.3.
+5. **mbpp_easy stays low (3–4 of 91).** The proxy's 7 of 91 did not carry over. mbpp_easy remains the weakest
+   subset in every recipe.
+
+**Correction to §7.4 (3):** the "no-repetition variant at 38% of B" would *not* give the same score. The proxy
+(36.8% of B) is 5.3 points below the full run. Stopping early to avoid repetition would cost score, so the
+full-budget recipe is the right choice for this mixture.

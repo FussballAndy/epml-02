@@ -1,0 +1,7 @@
+{
+ "comment": "Chosen by scripts/mixture_fit.py (no mixture model beats the mean in LOO RMSE (mean-only 1.73): best observed point M6 (17.8)). Read by runs/mixture_transfer.slurm.",
+ "sources": {
+  "finemath": 0.5,
+  "codeparrot": 0.5
+ }
+}

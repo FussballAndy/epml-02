@@ -1,0 +1,71 @@
+{
+ "comment": "Data of the CQF experiment (docs/cqf_experiment.md), WRITTEN BY `python -m scripts.cqf config`: full_budget.json plus FineWeb filtered by a quality classifier. Needs the masks of `python -m scripts.cqf score`.",
+ "pretrain": {
+  "fineweb": {
+   "registry": "fineweb",
+   "num_shards": 4
+  },
+  "fineweb_6": {
+   "registry": "fineweb",
+   "num_shards": 6
+  },
+  "finemath": {
+   "registry": "finemath",
+   "num_shards": 14
+  },
+  "codeparrot": {
+   "registry": "codeparrot",
+   "num_shards": 10
+  },
+  "fineweb_cqf_minilm256_k50": {
+   "registry": "fineweb",
+   "num_shards": 6,
+   "filter": "my_filters:cqf_minilm256_k50",
+   "data_flops": 3.0116569943341056e+16,
+   "notes": "CQF: top 50% by an L2 logistic regression on 'minilm256' embeddings, HQ = finemath+codeparrot. data_flops = one full scoring pass, shared by all k of this classifier"
+  },
+  "fineweb_cqf_minilm256_k25": {
+   "registry": "fineweb",
+   "num_shards": 6,
+   "filter": "my_filters:cqf_minilm256_k25",
+   "data_flops": 3.0116569943341056e+16,
+   "notes": "CQF: top 25% by an L2 logistic regression on 'minilm256' embeddings, HQ = finemath+codeparrot. data_flops = one full scoring pass, shared by all k of this classifier"
+  },
+  "fineweb_cqf_minilm256_k10": {
+   "registry": "fineweb",
+   "num_shards": 6,
+   "filter": "my_filters:cqf_minilm256_k10",
+   "data_flops": 3.0116569943341056e+16,
+   "notes": "CQF: top 10% by an L2 logistic regression on 'minilm256' embeddings, HQ = finemath+codeparrot. data_flops = one full scoring pass, shared by all k of this classifier"
+  },
+  "fineweb_cqf_hash_k25": {
+   "registry": "fineweb",
+   "num_shards": 6,
+   "filter": "my_filters:cqf_hash_k25",
+   "data_flops": 4642835358.0,
+   "notes": "CQF: top 25% by an L2 logistic regression on 'hash' embeddings, HQ = finemath+codeparrot. data_flops = one full scoring pass, shared by all k of this classifier"
+  }
+ },
+ "sft": {
+  "gsm8k": {
+   "registry": "gsm8k"
+  },
+  "mbpp": {
+   "registry": "mbpp"
+  },
+  "smoltalk": {
+   "registry": "smoltalk",
+   "max_docs": 46000
+  },
+  "tinygsm_200k": {
+   "registry": "tinygsm",
+   "max_docs": 200000
+  },
+  "metamathqa": {
+   "registry": "metamathqa"
+  },
+  "magicoder": {
+   "registry": "magicoder"
+  }
+ }
+}

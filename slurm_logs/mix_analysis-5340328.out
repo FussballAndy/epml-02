@@ -1,0 +1,65 @@
+2026-12-15 16:39:12,449 - nanochat.common - [32m[1mINFO[0m - Distributed world size: 1
+2026-12-15 16:39:12,457 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Loading model from /home/brodner/.cache/nanochat/base_checkpoints/d8_mix_A with step 1920
+2026-12-15 16:39:12,904 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Building model with config: {'sequence_len': 1024, 'vocab_size': 32768, 'n_layer': 8, 'n_head': 4, 'n_kv_head': 4, 'n_embd': 512, 'window_pattern': 'L'}
+Autodetected device type: cuda
+base:d8_mix_A                fineweb_6          val bpb 1.1509
+base:d8_mix_A                finemath           val bpb 0.8992
+base:d8_mix_A                codeparrot         val bpb 0.6979
+2026-12-15 16:39:49,339 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Loading model from /home/brodner/.cache/nanochat/base_checkpoints/d8_mix_M1 with step 1920
+2026-12-15 16:39:49,447 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Building model with config: {'sequence_len': 1024, 'vocab_size': 32768, 'n_layer': 8, 'n_head': 4, 'n_kv_head': 4, 'n_embd': 512, 'window_pattern': 'L'}
+base:d8_mix_M1               fineweb_6          val bpb 1.1206
+base:d8_mix_M1               finemath           val bpb 1.5009
+base:d8_mix_M1               codeparrot         val bpb 1.7261
+2026-12-15 16:40:25,186 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Loading model from /home/brodner/.cache/nanochat/base_checkpoints/d8_mix_M2 with step 1920
+2026-12-15 16:40:25,286 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Building model with config: {'sequence_len': 1024, 'vocab_size': 32768, 'n_layer': 8, 'n_head': 4, 'n_kv_head': 4, 'n_embd': 512, 'window_pattern': 'L'}
+base:d8_mix_M2               fineweb_6          val bpb 1.4743
+base:d8_mix_M2               finemath           val bpb 0.7972
+base:d8_mix_M2               codeparrot         val bpb 1.3658
+2026-12-15 16:41:00,793 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Loading model from /home/brodner/.cache/nanochat/base_checkpoints/d8_mix_M3 with step 1920
+2026-12-15 16:41:00,902 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Building model with config: {'sequence_len': 1024, 'vocab_size': 32768, 'n_layer': 8, 'n_head': 4, 'n_kv_head': 4, 'n_embd': 512, 'window_pattern': 'L'}
+base:d8_mix_M3               fineweb_6          val bpb 1.9371
+base:d8_mix_M3               finemath           val bpb 1.5262
+base:d8_mix_M3               codeparrot         val bpb 0.4531
+2026-12-15 16:41:36,597 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Loading model from /home/brodner/.cache/nanochat/base_checkpoints/d8_mix_M4 with step 1920
+2026-12-15 16:41:36,702 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Building model with config: {'sequence_len': 1024, 'vocab_size': 32768, 'n_layer': 8, 'n_head': 4, 'n_kv_head': 4, 'n_embd': 512, 'window_pattern': 'L'}
+base:d8_mix_M4               fineweb_6          val bpb 1.1581
+base:d8_mix_M4               finemath           val bpb 0.8651
+base:d8_mix_M4               codeparrot         val bpb 1.3350
+2026-12-15 16:42:12,299 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Loading model from /home/brodner/.cache/nanochat/base_checkpoints/d8_mix_M5 with step 1920
+2026-12-15 16:42:12,405 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Building model with config: {'sequence_len': 1024, 'vocab_size': 32768, 'n_layer': 8, 'n_head': 4, 'n_kv_head': 4, 'n_embd': 512, 'window_pattern': 'L'}
+base:d8_mix_M5               fineweb_6          val bpb 1.1393
+base:d8_mix_M5               finemath           val bpb 1.2952
+base:d8_mix_M5               codeparrot         val bpb 0.6102
+2026-12-15 16:42:48,119 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Loading model from /home/brodner/.cache/nanochat/base_checkpoints/d8_mix_M6 with step 1920
+2026-12-15 16:42:48,227 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Building model with config: {'sequence_len': 1024, 'vocab_size': 32768, 'n_layer': 8, 'n_head': 4, 'n_kv_head': 4, 'n_embd': 512, 'window_pattern': 'L'}
+base:d8_mix_M6               fineweb_6          val bpb 1.4965
+base:d8_mix_M6               finemath           val bpb 0.8280
+base:d8_mix_M6               codeparrot         val bpb 0.5738
+2026-12-15 16:43:23,617 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Loading model from /home/brodner/.cache/nanochat/base_checkpoints/d8_mix_M7 with step 1920
+2026-12-15 16:43:23,720 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Building model with config: {'sequence_len': 1024, 'vocab_size': 32768, 'n_layer': 8, 'n_head': 4, 'n_kv_head': 4, 'n_embd': 512, 'window_pattern': 'L'}
+base:d8_mix_M7               fineweb_6          val bpb 1.1702
+base:d8_mix_M7               finemath           val bpb 0.8781
+base:d8_mix_M7               codeparrot         val bpb 0.6383
+written to results/mixture_study_bpb.json
+| Point | fineweb_6 | finemath | codeparrot | Score | Math | Code | bpb fineweb_6 | bpb finemath | bpb codeparrot |
+|---|---|---|---|---|---|---|---|---|---|
+| M6 | 0% | 50% | 50% | 17.8 | 12.4 | 23.1 | 1.4965 | 0.8280 | 0.5738 |
+| M2 | 0% | 100% | 0% | 15.8 | 10.4 | 21.1 | 1.4743 | 0.7972 | 1.3658 |
+| M4 | 50% | 50% | 0% | 15.5 | 8.5 | 22.5 | 1.1581 | 0.8651 | 1.3350 |
+| M5 | 50% | 0% | 50% | 14.0 | 8.5 | 19.6 | 1.1393 | 1.2952 | 0.6102 |
+| M3 | 0% | 0% | 100% | 13.5 | 8.8 | 18.3 | 1.9371 | 1.5262 | 0.4531 |
+| M1 | 100% | 0% | 0% | 13.5 | 6.7 | 20.3 | 1.1206 | 1.5009 | 1.7261 |
+| M7 | 33% | 33% | 33% | 13.3 | 6.6 | 20.0 | 1.1702 | 0.8781 | 0.6383 |
+| A | 50% | 30% | 20% | 13.3 | 5.7 | 20.8 | 1.1509 | 0.8992 | 0.6979 |
+
+| Metric | LOO RMSE mean / linear / quadratic | Model | Informative | Optimum | Predicted |
+|---|---|---|---|---|---|
+| score | 1.726 / 1.844 / 13.63 | linear | False | fineweb_6 0%, finemath 100%, codeparrot 0% | 16.54 |
+| math | 2.339 / 2.097 / 17.37 | linear | True | fineweb_6 0%, finemath 100%, codeparrot 0% | 10.55 |
+| code | 1.664 / 2.169 / 10.01 | linear | False | fineweb_6 0%, finemath 100%, codeparrot 0% | 22.54 |
+| bpb_fineweb_6 | 0.3089 / 0.323 / 0.1396 | quadratic | True | fineweb_6 75%, finemath 0%, codeparrot 25% | 1.038 |
+| bpb_finemath | 0.3345 / 0.383 / 0.194 | quadratic | True | fineweb_6 10%, finemath 70%, codeparrot 20% | 0.7173 |
+| bpb_codeparrot | 0.5084 / 0.5351 / 0.8333 | linear | False | fineweb_6 0%, finemath 0%, codeparrot 100% | 0.1628 |
+
+**Chosen mixture for the d12 transfer run:** fineweb_6 0%, finemath 50%, codeparrot 50%
+(no mixture model beats the mean in LOO RMSE (mean-only 1.73): best observed point M6 (17.8)). Same as the anchor A: False.
