@@ -182,8 +182,9 @@ decisions*:
 
 1. **Pretraining data variants at proxy scale:** `PT_ITERS=2520 RL_TOKENS=0` (35% of B, ~2.5 h). Each variant
    is compared with the baseline recipe at the same proxy scale on validation bpb and on the SFT score.
-
-   Note: "compared" D8/§7.3
+   The bpb is compared on fixed validation sets that are held out from every arm. The bpb that `base_train` reports
+   comes from each run's own mixture, so it is not comparable across arms, and overlapping validation sets bias the
+   comparison (`dedup_code_experiment.md` D8 and §7.3).
 2. **SFT data variants** reuse a fixed base checkpoint (`SKIP_PRETRAIN=1`) and only change `SFT_MIXTURE`
    (minutes per variant, still 200 steps).
 3. The best data recipe is then run once at full budget, with RL, and becomes the submission.

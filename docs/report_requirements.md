@@ -115,7 +115,10 @@ exploration. The CQF scoring compute (C_data 3.0·10¹⁶) is declared separatel
   SFT 8.11·10¹⁶, RL 2.09·10¹⁶. (Before 2026-12-16 the candidate was the baseline lineage, whose pretraining was
   reused from job 5281319.) Exploration compute does not count toward B (project description, App. C), but the
   report must state it.
-- **Declared C_data is 0 for every source.** No model was used for data selection; MinHash costs no model FLOPs.
+- **Declared C_data is 0 for every source in the submitted model's lineage** (all 9 sources in
+  `submission_final/data_card.json`): no model was used to select its data. Exploratory sources outside the
+  submission are declared separately. The CQF sources declare non-zero C_data (job 5342778 above,
+  `configs/data/cqf.json`). `codeparrot_dedup` declares 0 because MinHash uses no model FLOPs.
 - **How to update:** append a row per job. FLOPs come from the job log
   (`grep -E "C_(pretrain|SFT|RL)" slurm_logs/<job>.out`) and wall time from `sacct -j <job> -X -o Elapsed`.
   Count pretraining that is reused (`SKIP_PRETRAIN=1`) only once.

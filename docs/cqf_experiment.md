@@ -178,6 +178,12 @@ document length (Spearman −0.16), the neural tiers ≈ 0.
   tokens for the same 0.503B trained, against 1.011B for the baseline. With the yields of `mixture_study.md` §7.4,
   the trained share of web text falls from about 66% (baseline) to about 63% (k = 10%), and math + code rises
   accordingly. Part of any CQF effect may be this small shift towards math and code, not quality as such.
+- **The hash–minilm256 comparison at k = 25% is not purely about the classifier.** k selects 25% of the
+  *documents*, but `hash` kept 1.08B tokens against 1.26B for `minilm256`. This is consistent with `hash`'s mild
+  preference for shorter documents (Spearman −0.16 with length, §7.1). Shorter documents also change the packing:
+  fewer tokens fall in cropped tails, so the web yield per token read, and with it the trained composition, differ
+  slightly between the two arms. The 2.6-point difference is below the threshold anyway, but it mixes classifier
+  quality with document length and packing yield.
 - **Context from the mixture study.** Dropping web text entirely (M6, d8: 17.8) scores higher than every CQF arm
   (13.6–16.2). At d8, making web text more math-like helps less than replacing it with math and code. Our final
   recipe (M6) uses no web data, so CQF of FineWeb does not apply to it.
