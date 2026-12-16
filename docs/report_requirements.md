@@ -99,7 +99,7 @@ Account `brodner` only. Teammates' runs must be added. Training FLOPs are from t
 | 5340329 | d12 transfer of M6 (0/50/50) | L40S | 2:41 | 1.022·10¹⁸ | 8.11·10¹⁶ | 0 | score 24.6 |
 | 5342259, 5342287, 5342292 | Slurm mail tests | MIG 1g.12gb | 0:00 | 0 | 0 | 0 | `hostname` only |
 | 5342530 | near-duplicate contamination check | L40S (CPU only) | 0:02 | 0 | 0 | 0 | no model; 0 near-duplicates |
-| **5342463** | **final recipe = submitted model**: M6 full budget + math-only RL (`runs/final.sh`) | L40S | 7:23 | 2.840·10¹⁸ | 8.11·10¹⁶ | 2.09·10¹⁶ | **score 31.9; 2.942·10¹⁸ = 98.07% of B** |
+| **5342463** | **final recipe = submitted model**: M6 full budget + math-only RL (`runs/experiment.sh`, then named `runs/final.sh`) | L40S | 7:23 | 2.840·10¹⁸ | 8.11·10¹⁶ | 2.09·10¹⁶ | **score 31.9; 2.942·10¹⁸ = 98.07% of B** |
 | 5342778 | CQF prep: classifier comparison, scoring, filtered sources | L40S | 1:22 | 0 | 0 | 0 | C_data of the scoring, not training: minilm256 3.0·10¹⁶, hash 4.6·10⁹ (declared in configs/data/cqf.json; not in B) |
 | 5342779–5342782 | CQF d8 runs, 4 arms | L40S | 4 × 0:34 = 2:16 | 4 × 1.520·10¹⁷ | 4 × 3.17·10¹⁶ | 0 | scores 13.6–16.2 |
 | 5342783 | CQF bpb + report | MIG 2g.24gb | 0:03 | 0 | 0 | 0 | evaluation only |

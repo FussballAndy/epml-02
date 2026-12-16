@@ -361,7 +361,7 @@ tokenizer):
 
 ### 7.5 Full-budget run of M6 (the final recipe)
 
-Job 5342463 (`runs/final.sh`: M6 at full budget, baseline SFT mixture, math-only RL 2e7 + 0; 7 h 23 min on one
+Job 5342463 (`runs/final.sh`, now renamed `runs/experiment.sh` as the project description requires: M6 at full budget, baseline SFT mixture, math-only RL 2e7 + 0; 7 h 23 min on one
 L40S, faster than the 10.5 h we estimated). `runs/full_budget.sh` is unchanged as the baseline. Results:
 `results/d12_final_{sft,rl}.json`, package `submission_final/`.
 

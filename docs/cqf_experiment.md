@@ -95,7 +95,7 @@ The standard error of a score difference is ≈1.6 points (`full_budget_baseline
   pay for the neural embedder.
 
 The submission keeps the full-budget baseline in every case: no full-budget run fits before the deadline.
-*(Superseded 2026-12-16: the submission is the full-budget M6 recipe (`runs/final.sh`, `mixture_study.md` §7.5),
+*(Superseded 2026-12-16: the submission is the full-budget M6 recipe (`runs/experiment.sh`, formerly `runs/final.sh`; `mixture_study.md` §7.5),
 which uses no FineWeb. CQF of FineWeb therefore does not apply to it.)*
 
 ## 6. Running it

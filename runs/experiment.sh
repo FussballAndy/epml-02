@@ -1,13 +1,19 @@
 #!/bin/bash
 # =============================================================================
+# runs/experiment.sh: the EXPERIMENT RUNNER of our submission (project description, section 4 item 2 and 5.3.7).
+# It rebuilds the submitted model from scratch. Run: NPROC=1 bash runs/experiment.sh  |  sbatch runs/experiment.slurm
+# (Until 2026-12-16 this file was called runs/final.sh; job 5342463, which produced the submitted model, ran it
+# under that name with identical commands.)
+#
 # FINAL RECIPE: the full-budget baseline (runs/full_budget.sh, docs/full_budget_baseline.md) with the outcome of our
 # data experiments applied. This file is a copy of runs/full_budget.sh; ONLY these lines differ
-# (check with: diff runs/full_budget.sh runs/final.sh):
+# (check with: diff runs/full_budget.sh runs/experiment.sh):
 #   1. PT_MIXTURE  configs/mixtures/final_m6.json: FineMath 50% / CodeParrot 50%, no web data
 #                  (baseline 50/30/20; docs/mixture_study.md section 7)
 #   2. RL          math only: 2e7 math + 0 code tokens (baseline 1e7 + 1e7); same RL compute
 #                  (docs/sft_code_rl_ablation.md section 7.3)
 #   3. TAG / OUT   d12_final / submission_final, so that no baseline checkpoint is overwritten
+#   4. --runner    runs/experiment.sh: packaging copies THIS file into the submission as experiment.sh
 # Unchanged on purpose: model (d12), pretraining length (7000 steps), data sources, SFT mixture (the SFT code
 # ablation did not beat it, docs/sft_code_rl_ablation.md section 7.4), evaluation.
 #
@@ -17,7 +23,7 @@
 #   RL           2e7 math + 0 code tokens (fixed pipeline)     ~2.10e16   0.70%
 #   Total                                                      ~2.94e18  ~98.1%  of B = 3e18
 #
-#   bash runs/final.sh  |  sbatch runs/final.slurm
+#   bash runs/experiment.sh  |  sbatch runs/experiment.slurm
 #
 # Knobs: as in runs/full_budget.sh, plus RL_MATH_TOKENS and RL_CODE_TOKENS (RL_TOKENS=0 still skips RL).
 # =============================================================================
@@ -98,5 +104,5 @@ fi
 # -----------------------------------------------------------------------------
 # Step 6: packaging (then fill in how_used and notes of the data card)
 if [ "$PACKAGE" != "0" ]; then
-python -m scripts.make_submission --model "$FINAL" --runner runs/full_budget.sh --out "$OUT"
+python -m scripts.make_submission --model "$FINAL" --runner runs/experiment.sh --out "$OUT"
 fi
