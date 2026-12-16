@@ -39,7 +39,9 @@ Small products are common in GSM8K-style solutions, so some hits are expected an
 
 **C3. Pretraining** (FineMath, CodeParrot): C1 by containment only, because a val problem inside a long web page or
 file has a tiny Jaccard similarity. FineWeb is not checked: the final recipe does not use it, and it is the least
-likely source of math/code val problems.
+likely source of math/code val problems. The pipeline's exact n-gram check (`nanochat/datapipe.py`) found 0
+contaminated documents in both FineWeb builds: `fineweb` (4 shards, tokenizer only) and `fineweb_6` (pretraining
+of the baseline recipe; manifests, `report_requirements.md` (a)).
 
 **Sources:**
 - SFT: gsm8k, mbpp, smoltalk, tinygsm_200k, metamathqa, magicoder (`magicoder_fit` is a subset of magicoder);
@@ -150,3 +152,47 @@ the report (requirement (a)):
 - the arithmetic exposure as a caveat on math/arithmetic: 22% of its expressions occur in SFT solutions.
 
 Limitations (§5) still apply. Semantic paraphrases beyond shingle overlap are not detected.
+
+## 7. Data-integrity check: the `_Spill.clear()` stale-read bug (2026-12-16)
+
+**Question.** Someone on the course forum reported a bug in `nanochat/datapipe.py` (`_Spill.clear()`) that appears
+"on some file systems". Are our built datasets affected? `datapipe.py` is on the do-not-modify list, and upstream has
+no fix (upstream/main = a5c7c4a, the same as our base).
+
+**Mechanism.** `build_source` uses one spill file per source. For pretraining sources, after each raw part it reads
+the part's kept documents back in shuffled order. `clear()` then truncates the file, and the next part is written
+from offset 0 again. The reader handle opened in `_Spill.get()` stays open across the truncate. CPython's
+`BufferedReader` serves a seek that lands inside its cached window without reading the file, so a read of the new
+part can return bytes of the previous part. We reproduced this in a few lines on both local disk and GPFS. The
+window is `st_blksize` bytes, which is where the file system matters: 256 KiB on the GPFS home where our spills
+lived, 4 KiB on typical local disks. A stale read either:
+- garbles the document (fragments of old documents), and the real document is lost; or
+- crashes the build with a UTF-8 decode error. None of our builds crashed.
+
+SFT and RL sources never call `clear()`. The pretraining val split is written before the first `clear()`.
+
+**Check** (`scripts/spill_integrity_check.py`, job 5351385, `results/spill_integrity.json`). For each built
+pretraining source, we computed the pipeline's own digest for every train and val document. This is the SHA-1 of the
+whitespace-normalized text, truncated to 8 bytes. We required three things:
+1. every digest occurs in the raw shards the source was built from;
+2. no digest occurs twice (the pipeline exact-dedups before spilling);
+3. the document counts equal the manifest.
+
+| Source | Train docs | Not in raw | Duplicates | Counts = manifest |
+|---|---|---|---|---|
+| codeparrot | 470,278 | 0 | 0 | yes |
+| codeparrot_dedup | 370,468 | 0 | 0 | yes |
+| finemath | 1,463,506 | 0 | 0 | yes |
+| fineweb | 4,182,360 | 0 | 0 | yes |
+| fineweb_6 | 6,264,401 | 0 | 0 | yes |
+| fineweb_cqf_hash_k25 | 1,564,001 | 0 | 0 | yes |
+| fineweb_cqf_minilm256_k10 | 624,441 | 0 | 0 | yes |
+| fineweb_cqf_minilm256_k25 | 1,564,080 | 0 | 0 | yes |
+| fineweb_cqf_minilm256_k50 | 3,130,110 | 0 | 0 | yes |
+
+Each source also has 2,000 val documents, which pass the same checks.
+
+**Decision.** None of our builds was hit by the bug, so no action is needed. All runs, including the submitted model
+(finemath + codeparrot), trained on uncorrupted data. This is consistent with the small exposure: one ≤256 KiB window
+per part boundary, against parts of hundreds of MB. Future rebuilds could be hit, so rerunning the check after a
+rebuild is cheap insurance: about 5 minutes on 8 cores.

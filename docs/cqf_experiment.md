@@ -95,6 +95,8 @@ The standard error of a score difference is ≈1.6 points (`full_budget_baseline
   pay for the neural embedder.
 
 The submission keeps the full-budget baseline in every case: no full-budget run fits before the deadline.
+*(Superseded 2026-12-16: the submission is the full-budget M6 recipe (`runs/final.sh`, `mixture_study.md` §7.5),
+which uses no FineWeb. CQF of FineWeb therefore does not apply to it.)*
 
 ## 6. Running it
 
@@ -112,6 +114,9 @@ sbatch --job-name=cqf_d12 --time=05:00:00 --export=ALL,PT_ITERS=2520,RL_TOKENS=0
 ```
 
 At d12 the run needs ~1.0B web tokens. k = 25% of `fineweb_6` is about that much; k = 10% would be read ~2.4 times.
+*(Corrected with tokens read, `mixture_study.md` §7.4 and §7.2 here: the d12 proxy baseline read 1.32B FineWeb
+tokens, and filtered sources are read ~10% more for the same training (measured at d8). So about 1.45B: k = 25%
+(1.26B) would be read ~1.15 times, k = 10% (0.54B) ~2.7 times. The d12 check was not run, §7.3.)*
 
 **Limitations**
 - **One run per point.** Seed variance is not measured, and a small CQF effect may be invisible in the score.

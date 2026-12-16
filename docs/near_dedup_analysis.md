@@ -203,6 +203,13 @@ Only 459 verified pairs cross sources: 404 clusters span `fineweb_6` + `finemath
     mixture share needs, so it would be read about 1.1 times. At proxy scale (`PT_ITERS=2520`, ~0.4B needed)
     it still fits in one epoch. The removed tokens can therefore not be replaced by new shards as planned in
     §1, and the experiment must state this.
+  - *Correction (2026-12-16; `mixture_study.md` §7.4):* the token counts in this bullet are superseded.
+    - **Source sizes:** CodeParrot has 2.37B tokens per epoch, not ~1.5B. The deduplicated source has 1.65B, not
+      ~1.0B (3.34B characters at 2.03 characters/token).
+    - **Tokens read by the 20% share:** about 1.47B at full budget, not ~1.1B; 0.53B at proxy scale.
+    - **Consequence:** the deduplicated source would be read about 0.89 times at full budget, so it would *not*
+      repeat, contrary to "about 1.1 times" above. That the removed tokens cannot be replaced by new shards
+      still holds.
 - **`finemath`: in the grey zone of the rule, no separate experiment.** 3.8% (verified) to 6.0% (LSH) is
   removable. The largest clusters show site boilerplate (macro headers, listing pages) with different content,
   where near-dedup by 5-gram overlap would also drop genuinely different math pages. We do not spend a training

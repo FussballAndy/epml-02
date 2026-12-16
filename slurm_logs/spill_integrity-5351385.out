@@ -1,0 +1,10 @@
+codeparrot {'train': 470278, 'val': 2000, 'manifest_train': 470278, 'manifest_val': 2000, 'not_in_raw': 0, 'duplicates': 0, 'raw_unique_docs': 472278, 'ok': True}
+codeparrot_dedup {'train': 370468, 'val': 2000, 'manifest_train': 370468, 'manifest_val': 2000, 'not_in_raw': 0, 'duplicates': 0, 'raw_unique_docs': 472278, 'ok': True}
+finemath {'train': 1463506, 'val': 2000, 'manifest_train': 1463506, 'manifest_val': 2000, 'not_in_raw': 0, 'duplicates': 0, 'raw_unique_docs': 1465520, 'ok': True}
+fineweb {'train': 4182360, 'val': 2000, 'manifest_train': 4182360, 'manifest_val': 2000, 'not_in_raw': 0, 'duplicates': 0, 'raw_unique_docs': 4184360, 'ok': True}
+fineweb_6 {'train': 6264401, 'val': 2000, 'manifest_train': 6264401, 'manifest_val': 2000, 'not_in_raw': 0, 'duplicates': 0, 'raw_unique_docs': 6266401, 'ok': True}
+fineweb_cqf_hash_k25 {'train': 1564001, 'val': 2000, 'manifest_train': 1564001, 'manifest_val': 2000, 'not_in_raw': 0, 'duplicates': 0, 'raw_unique_docs': 6266401, 'ok': True}
+fineweb_cqf_minilm256_k10 {'train': 624441, 'val': 2000, 'manifest_train': 624441, 'manifest_val': 2000, 'not_in_raw': 0, 'duplicates': 0, 'raw_unique_docs': 6266401, 'ok': True}
+fineweb_cqf_minilm256_k25 {'train': 1564080, 'val': 2000, 'manifest_train': 1564080, 'manifest_val': 2000, 'not_in_raw': 0, 'duplicates': 0, 'raw_unique_docs': 6266401, 'ok': True}
+fineweb_cqf_minilm256_k50 {'train': 3130110, 'val': 2000, 'manifest_train': 3130110, 'manifest_val': 2000, 'not_in_raw': 0, 'duplicates': 0, 'raw_unique_docs': 6266401, 'ok': True}
+ALL OK -> results/spill_integrity.json

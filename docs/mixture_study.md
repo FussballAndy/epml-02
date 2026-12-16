@@ -10,6 +10,8 @@ Which proportions of web (`fineweb_6`), math (`finemath`) and code (`codeparrot`
 validation score after SFT? Our baseline uses the course's untuned 50/30/20 (full-budget baseline, D3).
 Pretraining length is saturated at our scale (baseline doc §4), and CodeParrot deduplication did not help
 (`dedup_code_experiment.md`). That leaves *what* the model reads as the remaining pretraining lever.
+*(Later finding, §7.5: the saturation holds only for the baseline mixture. With M6, longer pretraining gained
++5.3 points.)*
 
 ## 2. Design
 
@@ -50,6 +52,8 @@ The reasons for the smaller model:
   size are the planner's for d8 at 12 tokens/param (`plan_budget --depth 8 --tokens-per-param 12`).
 - **No repetition confound:** even the pure mixtures need only ~0.8B document tokens, so every source is read
   for less than one epoch. At d12 proxy scale, pure FineMath would need ~1.1 and pure CodeParrot ~1.35 epochs.
+  *(Corrected in §7.4: at d8, pure CodeParrot (M3) read 1.2 epochs. At d12 proxy scale, pure CodeParrot would read
+  ~3.2 and pure FineMath ~1.2 epochs.)*
 - **Standard practice:** mixtures are commonly chosen with small proxy models (DoReMi, RegMix). Whether the choice
   transfers to d12 is tested explicitly (D7).
 
@@ -96,7 +100,8 @@ sets.
 - **If it does not hold,** we report that the d8 proxy does not predict d12 at our resolution.
 
 The transfer mixture may read a source for more than one epoch at d12 (pure CodeParrot would read ~1.35 epochs);
-the log's epoch counters will show it.
+the log's epoch counters will show it. *(Corrected in §7.4: ~3.2 epochs for pure CodeParrot. The chosen M6 read
+0.89 epochs of each source, §7.2.)*
 
 ## 5. Automation
 
@@ -162,7 +167,14 @@ points are indistinguishable. Two patterns stand out:
 - **Every mixture with FineWeb at ≥ 33% scores ≤ 15.5.** A and M7, the two most "balanced" mixtures, are the worst.
 
 **Fit (rule of §3).** LOO RMSE for the score: mean only 1.73, linear Scheffé 1.84, quadratic 13.6. No mixture model
-predicts the score better than its mean. With the noise of single d8 runs, the eight points do not support a smooth
+predicts the score better than its mean.
+
+*Why the quadratic LOO is so large (it is not a bug):* with 8 points and 6 parameters, leaving out a vertex (M1, M2
+or M3) means predicting a pure source from 7 points that all contain less of it. That is an extrapolation outside the
+convex hull of the remaining points, so the pure-source coefficient is barely constrained. The three vertex folds
+have errors of +18.7, +22.6 and +22.6 points and dominate the RMSE. Without them the quadratic LOO RMSE is 4.8, still
+worse than the mean (1.73), so the conclusion does not depend on the vertex folds. Per-fold errors reproduced with
+an independent least-squares fit. With the noise of single d8 runs, the eight points do not support a smooth
 response surface. So, by the pre-registered rule, the transfer mixture is the **best observed point, M6 (0 / 50 /
 50)**, not a model optimum. The bpb surfaces, which are far less noisy, are well fitted by the quadratic model (LOO
 RMSE 0.14 for web and 0.19 for math, vs 0.31 and 0.33 for the mean). Each source's bpb is, as expected, lowest where
@@ -221,6 +233,10 @@ therefore 25% of the final score.
 6. **Mixture weights are shares of the tokens *read*, not of the tokens *trained on*** (§7.4). The baseline's
    "20% code" is about 7% of its trained tokens, and M6's "50% code" about 28%. Every mixture in this study must be
    reported with both numbers.
+7. **Mixture matters more than compute at the proxy scale.** The M6 proxy (24.58 after SFT, 36.8% of B) already
+   matches the full-budget baseline recipe (23.15 after SFT, 97.4% of B) with about 2.6 times less compute. Both
+   are compared after SFT, so the stages are the same. The difference (+1.4) is within noise (SE of a difference
+   ≈ 1.6), so "matches", not "beats". At full budget, M6 then clearly beats it (§7.5: +6.8 after SFT).
 
 ### 7.4 What the model actually trains on: mixture weights vs trained tokens
 
@@ -291,6 +307,58 @@ divided tokens *trained* by a guessed source size:
    distinct code per epoch, and the mixture weights would then mean trained shares. It is a training-code change, too
    late to evaluate before the deadline.
 
+### 7.4b What the model sees of a code file (packing replay)
+
+*Added 2026-12-16 after a review comment, to connect §7.4 with the dedup analysis and M6's repetition.*
+
+**Method.** `scripts/packing_analysis.py` replays the loader's packing (§7.4) on the token lengths of 12,000 real
+documents per source (`results/packing_analysis.json`). The setup matches the loader: rows of 1,025 tokens, a buffer
+of 1,000 documents, best fit, otherwise crop the shortest. The replay runs in steady state: 600K documents read, with
+replacement, and a burn-in, because a finite stream biases the yield through documents left in the buffer.
+**Validation:** replayed yields CodeParrot 0.182 and FineMath 0.458, against 0.176 and 0.446 measured from the
+checkpoints.
+
+**How CodeParrot files are used** (M6 replay):
+
+| | CodeParrot | FineMath |
+|---|---|---|
+| documents longer than one row (1,025 tokens) | 75% (they hold 97% of the tokens) | 45% (80%) |
+| documents used whole | 14% | 31% |
+| documents cropped to an opening | 86% | 69% |
+| median trained length of a cropped document | 1,025 (a full row); 10th percentile 253 | 1,025; 10th percentile 90 |
+| share of trained tokens that are cropped openings | 87% | 68% |
+| tokens beyond the first row of their file: **never trainable** | **81.6%** | 52.3% |
+| for files longer than a row: the opening's share of the file | 38% (mean) | 56% |
+
+**What the trained openings contain** (CodeParrot; token shares by line type; docstrings found with Python's
+tokenizer):
+
+| | comments | docstrings | imports | blank | other code |
+|---|---|---|---|---|---|
+| **trained openings** | 15.2% | 11.4% | 6.6% | 1.3% | **65.5%** |
+| whole files | 8.5% | 9.6% | 1.9% | 1.1% | 78.9% |
+| discarded remainders | 6.3% | 9.1% | 0.3% | 1.1% | 83.3% |
+
+47% of the files have a licence or copyright notice in their first 40 lines.
+
+**The connected picture (for the report):**
+1. **The loader trains on file openings.** About 82% of CodeParrot's tokens lie beyond the first 1,024 tokens of
+   their file and are never trained, in any epoch. Cropping always keeps the start of a file, so a second or third
+   epoch re-trains the same openings (the crop length varies, the start does not).
+2. **Openings are enriched in boilerplate.** Comments, docstrings and imports make up 33% of the trained code tokens,
+   against 16% in the discarded remainders. Licence headers are common (47% of files). Function bodies, the kind of
+   code MBPP asks for, are under-represented relative to the whole files (65.5% vs 78.9% "other code").
+3. **This explains why near-dedup could not help much** (`dedup_code_experiment.md`). Near-dedup removes whole
+   near-copied *files*. The boilerplate the model actually trains on is mainly the header of every *distinct* file,
+   which no deduplication removes. On top of that, the proxy arms trained only about 0.09B code tokens each.
+4. **M6's repetition is repetition of openings.** At full budget M6 reads CodeParrot about 2.5 times: the trained
+   openings are seen about 2.5 times, the remaining ~82% never. The full-budget gain (§7.5) came despite this.
+   Unique code would probably not have been the limit: most of the available code is never trained anyway.
+5. **Lever (future work, §7.4 consequence 4).** Returning cropped tails to the buffer in `nanochat/dataloader.py`
+   would make the trained code look like the whole files: fewer headers, more function bodies, and about 5.6 times
+   more distinct code per epoch. Our data suggests this, rather than more or cleaner files, is the main untapped
+   code lever. We also think it may help mbpp_easy, but that is a hypothesis; we have not tested it.
+
 ### 7.5 Full-budget run of M6 (the final recipe)
 
 Job 5342463 (`runs/final.sh`: M6 at full budget, baseline SFT mixture, math-only RL 2e7 + 0; 7 h 23 min on one
@@ -327,6 +395,33 @@ All scores are L40S evaluations, single runs.
    in `sft_code_rl_ablation.md` §7.3.
 5. **mbpp_easy stays low (3–4 of 91).** The proxy's 7 of 91 did not carry over. mbpp_easy remains the weakest
    subset in every recipe.
+
+**SFT vs RL checkpoint, checked before choosing the package** (added after a review comment). Math-only RL had two
+possible side effects on the baseline: more mbpp_easy truncation loops (13 → 23) and fewer mbpp_easy problems solved
+(4 → 1) (`sft_code_rl_ablation.md` §7.2–7.3). To check them, both final checkpoints were re-evaluated with
+per-problem outputs (job 5351281, on MIG; same hardware for both, so the comparison is paired; MIG scores 29.99 and
+31.82 vs L40S 29.91 and 31.93, §7.1 of the ablation doc):
+
+| subset | RL gains | RL loses | McNemar p |
+|---|---|---|---|
+| mbpp_easy | 2 | 2 | 1.00 |
+| python_math | 16 | 19 | 0.74 |
+| **arithmetic** | **27** | **8** | **0.002** |
+| gsm8k_easy | 18 | 19 | 1.00 |
+| all | 63 | 48 | 0.18 |
+
+| mbpp_easy failures (n = 91) | correct | truncated | syntax | runtime | wrong answer |
+|---|---|---|---|---|---|
+| M6 SFT | 4 | 11 | 3 | 23 | 47 |
+| M6 + math-only RL | 4 | 12 | 7 | 26 | 41 |
+
+- **RL's gain is arithmetic, and it is significant** (p = 0.002). It is the only significant per-subset change of
+  any RL variant in our study. No subset gets significantly worse.
+- **No truncation blow-up on M6.** Truncation loops are unchanged (11 → 12), unlike on the baseline (13 → 23).
+  mbpp_easy keeps its 4 solved problems on this hardware (L40S: 4 → 3).
+- **The proxy's mbpp_easy result (7 of 91) was already lost before RL.** The full-budget M6 SFT model solves 4. The
+  difference from the proxy comes from the longer pretraining or from noise, not from RL.
+- **Decision confirmed:** package the RL checkpoint (`rl:d12_final`), as `submission_final/` does.
 
 **Correction to §7.4 (3):** the "no-repetition variant at 38% of B" would *not* give the same score. The proxy
 (36.8% of B) is 5.3 points below the full run. Stopping early to avoid repetition would cost score, so the

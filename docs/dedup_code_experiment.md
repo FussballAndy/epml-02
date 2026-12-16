@@ -49,6 +49,13 @@ dedup, CodeParrot still has ~1.0B tokens (~1.5B before). Both arms therefore rea
 epoch, so repetition does not confound the comparison. At full budget, deduplicated CodeParrot would be read
 ~1.1 times (`near_dedup_analysis.md` §6.6), which must be considered if B wins.
 
+*Correction (2026-12-16; `mixture_study.md` §7.4):* the estimates above are superseded by the checkpoints' loader
+state. The conclusion (no repetition in either arm) holds:
+- **Arm A** read 0.530B tokens of `codeparrot` (2.37B per epoch, 22%).
+- **Arm B** read 0.527B tokens of `codeparrot_dedup` (1.65B per epoch, 32%).
+- **Trained code tokens** were only about 0.09B per arm, at CodeParrot's yield of 0.176, not ~0.26B.
+- **At full budget** the deduplicated source would be read about 0.89 times, not ~1.1.
+
 ## 3. The filter
 
 `my_filters.py:codeparrot_near_dedup`, declared in `configs/data/dedup_code.json` as source `codeparrot_dedup`
@@ -177,6 +184,13 @@ A plausible explanation, for the report: at a 20% code share and 2,520 steps, ea
 seen only ~400 times either way, and the removed files were mainly licence headers, generated configuration and
 module templates. These are unlikely to matter for short functions such as MBPP's.
 
+*Correction (2026-12-16; `mixture_study.md` §7.4; applies here and to "~40%" in §7.3):*
+- **Share of code read:** arm A read 22% of CodeParrot's tokens and arm B 32% of the deduplicated source, not ~40%.
+- **Code actually trained:** about 0.09B tokens per arm, because the loader discards most of each long code file.
+- **Effect on the explanation:** this makes it *stronger*. A cluster of 1,000 copies is read only ~220 times in arm
+  A, and mostly as cropped file openings, so the share of training affected by the removed duplicates is even
+  smaller than assumed.
+
 The repetition harms described by Hernandez et al. (2022) concern far larger fractions of the training tokens
 being repeated, so in our setting they may simply be too small to measure. We report this as a negative result.
 
@@ -188,6 +202,10 @@ difference of 0.9 points is within noise, for 2.8× the pretraining compute. Wit
 pretraining on this mixture gave no measurable gain on the validation suite. This is relevant for the report's
 discussion of compute allocation: it suggests that the remaining budget would be better spent on other levers
 than on more of the same pretraining data.
+
+*Scope (2026-12-16):* this holds for the baseline mixture only. For the math/code mixture M6, the same 2.8× more
+pretraining gained +5.3 points (24.58 → 29.91, `mixture_study.md` §7.5). The saturation is a property of the
+web-heavy mixture, not of d12 pretraining in general.
 
 ## Files
 

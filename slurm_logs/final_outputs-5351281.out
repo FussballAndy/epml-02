@@ -1,0 +1,362 @@
+2026-12-16 13:58:47,360 - nanochat.common - [32m[1mINFO[0m - Distributed world size: 1
+2026-12-16 13:58:47,364 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Loading model from /home/brodner/.cache/nanochat/chatsft_checkpoints/d12_final with step 200
+2026-12-16 13:58:47,876 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Building model with config: {'sequence_len': 1024, 'vocab_size': 32768, 'n_layer': 12, 'n_head': 6, 'n_kv_head': 6, 'n_embd': 768, 'window_pattern': 'L'}
+Autodetected device type: cuda
+Model: sft:d12_final | official solver | config: {'num_samples': 1, 'temperature': 0.0, 'top_k': 50, 'max_new_tokens': 512, 'math_aggregation': 'first', 'code_selection': 'first'}
+Evaluating on 638 problems from data/val
+  [256/638] running accuracy 18.75% | 13s
+  [512/638] running accuracy 36.91% | 35s
+  [638/638] running accuracy 33.86% | 68s
+================================================================================
+              code/mbpp_easy:   4.40%  (n=91)
+            code/python_math:  63.00%  (n=200)
+             math/arithmetic:  16.50%  (n=200)
+             math/gsm8k_easy:  36.05%  (n=147)
+                 family code:  33.70%
+                 family math:  26.28%
+                 FINAL SCORE:  29.99
+--------------------------------------------------------------------------------
+      inference tokens: mean 170 / max 624 per problem (allowance 16,384; inference FLOPs, not charged: 3.81e+10 per problem)
+            C_pretrain: 2.840e+18 FLOPs ( 94.67% of budget)
+                 C_SFT: 8.114e+16 FLOPs (  2.70% of budget)
+                  C_RL: 0.000e+00 FLOPs (  0.00% of budget)
+               C_total: 2.921e+18 FLOPs ( 97.37% of budget B=3.0e+18)
+                status: OK, within budget
+     C_data (not in B): 0.000e+00 FLOPs declared for data selection
+Evaluation time: 68s
+Wrote results/outputs/d12_final_sft_reeval.json
+Wrote results/outputs/d12_final_sft.jsonl
+2026-12-16 14:00:00,246 - nanochat.common - [32m[1mINFO[0m - Distributed world size: 1
+2026-12-16 14:00:00,248 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Loading model from /home/brodner/.cache/nanochat/chatrl_checkpoints/d12_final with step 417
+2026-12-16 14:00:00,671 - nanochat.checkpoint_manager - [32m[1mINFO[0m - Building model with config: {'sequence_len': 1024, 'vocab_size': 32768, 'n_layer': 12, 'n_head': 6, 'n_kv_head': 6, 'n_embd': 768, 'window_pattern': 'L'}
+Autodetected device type: cuda
+Model: rl:d12_final | official solver | config: {'num_samples': 1, 'temperature': 0.0, 'top_k': 50, 'max_new_tokens': 512, 'math_aggregation': 'first', 'code_selection': 'first'}
+Evaluating on 638 problems from data/val
+  [256/638] running accuracy 27.73% | 12s
+  [512/638] running accuracy 39.65% | 34s
+  [638/638] running accuracy 36.21% | 68s
+================================================================================
+              code/mbpp_easy:   4.40%  (n=91)
+            code/python_math:  61.50%  (n=200)
+             math/arithmetic:  26.00%  (n=200)
+             math/gsm8k_easy:  35.37%  (n=147)
+                 family code:  32.95%
+                 family math:  30.69%
+                 FINAL SCORE:  31.82
+--------------------------------------------------------------------------------
+      inference tokens: mean 157 / max 636 per problem (allowance 16,384; inference FLOPs, not charged: 3.52e+10 per problem)
+            C_pretrain: 2.840e+18 FLOPs ( 94.67% of budget)
+                 C_SFT: 8.114e+16 FLOPs (  2.70% of budget)
+                  C_RL: 2.090e+16 FLOPs (  0.70% of budget)
+               C_total: 2.942e+18 FLOPs ( 98.07% of budget B=3.0e+18)
+                status: OK, within budget
+     C_data (not in B): 0.000e+00 FLOPs declared for data selection
+Evaluation time: 68s
+Wrote results/outputs/d12_final_rl_reeval.json
+Wrote results/outputs/d12_final_rl.jsonl
+
+== d12_final_sft | mbpp_easy (n=91) ==
+  correct          4  (4.4%)
+  empty            0  (0.0%)
+  truncated       11  (12.1%)
+  syntax           3  (3.3%)
+  wrong_name       2  (2.2%)
+  runtime         23  (25.3%)
+  timeout          1  (1.1%)
+  wrong_answer    47  (51.6%)
+  runtime errors: {'TypeError': 12, 'IndexError': 6, 'NameError': 3, 'AttributeError': 2}
+  syntax errors: {'SyntaxError: invalid syntax': 2, 'IndentationError: unexpected indent': 1}
+  passes visible test but not hidden: 5 | uses input(): 0 | defines a class: 0 | mean lines 6.7
+
+== d12_final_sft | python_math (n=200) ==
+  correct        126  (63.0%)
+  empty            0  (0.0%)
+  truncated        3  (1.5%)
+  syntax           0  (0.0%)
+  wrong_name       0  (0.0%)
+  runtime          0  (0.0%)
+  timeout          1  (0.5%)
+  wrong_answer    70  (35.0%)
+  runtime errors: {}
+  syntax errors: {}
+  passes visible test but not hidden: 0 | uses input(): 0 | defines a class: 0 | mean lines 13.9
+
+--- d12_final_sft mbpp_easy/339 [wrong_answer] expects find_Divisor | Write a python function to find the maximum occuring divisor in an interval.
+def find_Divisor(A,B): 
+    if (B == 0): 
+        return A 
+    i = 0
+    while (B <= A): 
+        if (B % A == 0): 
+            i = i + 1
+            break
+        A = B 
+        B = (B + A) / 2 
+    return A 
+
+--- d12_final_sft mbpp_easy/173 [wrong_answer] expects remove_splchar | Write a function to remove everything except alphanumeric characters from a string.
+import re
+def remove_splchar(string):
+  result = re.sub(r'[^\w\s]','',string)
+  return result
+
+--- d12_final_sft mbpp_easy/127 [wrong_answer] expects multiply_int | Write a function to multiply two integers.
+def multiply_int(num1,num2):
+    product = 1
+    for i in range(num1,num2+1):
+        product *= i
+    return product
+
+--- d12_final_sft mbpp_easy/37 [runtime TypeError] expects sort_mixed_list | Write a function to sort a given mixed list of integers and strings.
+def sort_mixed_list( mixed_list ):
+    result = sorted( mixed_list, key = lambda x: x[1])
+    return result 
+
+--- d12_final_sft mbpp_easy/298 [runtime IndexError] expects intersection_nested_lists | Write a function to find the nested list elements which are present in another list.
+from itertools import combinations
+def intersection_nested_lists(nested_list1,nested_list2):
+  result = []
+  for i in range(len(nested_list1)):
+    for j in range(i+1, len(nested_list1)):
+      if nested_list1[i] == nested_list2[j]:
+        result.append(nested_list1[i])
+        result.append(nested_list2[j])
+    return result
+
+--- d12_final_sft mbpp_easy/75 [runtime TypeError] expects find_tuples | Write a function to find tuples which have all elements divisible by k from the given list of tuples
+def find_tuples(test_list, K):
+  res = []
+  for sub in test_list:
+    if res and res[-1][0] % K == 0:
+      res[-1].extend([sub])
+    else:
+      res.append((sub, K))
+  return (res) 
+
+--- d12_final_sft mbpp_easy/15 [truncated] expects split_lowerstring | Write a function to split a string at lowercase letters.
+def split_lowerstring(word): 
+    lowercase letters = word.lower().replace(' ','').replace('a','A').replace('c','C').replace('d','D').replace('e','E').replace('i','I').replace('l','L').replace('o','O').replace('u','U').replace('n','N').replace('p','P').replace('q','Q').replace('r','R').replace('s','S').replace('t','T').replace('u','U').replace('n','N').replace('p','P').replace('q','Q').replace('r','R').replace('s','S').replace('t','T').replace('u','U').replace('n','N').replace('p','P').replace('q','Q').replace('r','R').replace('s','S').replace('t','T').replace('u','U').replace('n','N').replace
+
+--- d12_final_sft mbpp_easy/465 [truncated] expects drop_empty | Write a function to drop empty items from a given dictionary.
+def drop_empty(dict1):
+    str1 = dict1.get('c1')
+    if str1:
+        list1 = str1.replace('', '').replace(':', '').replace(';', '').replace('=', '').replace(']', '').replace('[', '').replace(']', '').replace('[', '').replace(']', '').replace('[', '').replace(']', '').replace('[', '').replace(']', '').replace('[', '').replace(']', '').replace('[', '').replace(']', '').replace('[', '').replace(']', '').replace('[', '').replace(']', '').replace('[', '').replace(']', '').replace('[', '').replace(']', '').replace('[', '').replace(']', '').replace('[', '').replace(']', '').replace('[', '').replace
+
+--- d12_final_sft mbpp_easy/308 [timeout] expects large_product | Write a function to find the specified number of largest products from two given lists, selecting on
+def large_product(list1, list2, num):
+    result = []
+    i = 0
+    j = 0
+    while (i < num and j < num):
+        k = i * i
+        while (k <= j and k not in result):
+            result.append(k)
+            i += 1
+            j += 1
+        k += 1
+    return result[:num] 
+
+--- d12_final_sft mbpp_easy/273 [syntax IndentationError: unexpected indent] expects substract_elements | Write a function that takes in two tuples and subtracts the elements of the first tuple by the eleme
+def substract_elements(test_tup1, test_tup2):
+  res = tuple(tuple(a - b for a, b in zip(tup1, tup2)))
+                  for tup1, tup2 in zip(test_tup1, test_tup2))
+  return (res) 
+
+--- d12_final_sft mbpp_easy/437 [truncated] expects remove_odd | Write a function to remove odd characters in a string.
+def remove_odd(string):
+    odd_chars = {'1', '3', '5', '7', '9', '11', '13', '15', '17', '19', '21', '23', '25', '27', '31', '33', '35', '37', '41', '43', '45', '51', '53', '63', '73', '83', '93', '95', '97', '98', '99', '100', '101', '103', '105', '107', '109', '111', '113', '115', '117', '119', '121', '123', '125', '127', '129', '131', '133', '135', '137', '139', '141', '143', '145', '147', '149', '151', '153', '155', '157', '159', '161', '163', '165', '167', '169', '171', '173', '175', '177', '179', '181', '183', '185', '187', '189', '191', '193', '195', '197', '199', '201', '203', '205', 
+
+--- d12_final_sft mbpp_easy/490 [wrong_name] expects extract_symmetric | Write a function to extract all the pairs which are symmetric in the given tuple list.
+def even_odd(tup):
+  res = {}
+  for i in range(len(tup) - 1):
+    if tup[i] == tup[i + 1]:
+      res.setdefault(tup[i], (0, 0))
+      res[tup[i]] = (tup[i], -1)
+    else:
+      res[tup[i]] = (tup[i], 1)
+  return (res) 
+
+--- d12_final_sft mbpp_easy/333 [wrong_name] expects Sort | Write a python function to sort a list according to the second element in sublist.
+def Filter(S, start, end, arr):
+    result = []
+    for i in range(start, end):
+        if S[i] == start:
+            result.append(i)
+            break
+    return result
+
+--- d12_final_sft mbpp_easy/453 [syntax SyntaxError: invalid syntax] expects sumofFactors | Write a python function to find the sum of even factors of a number.
+import math
+def sumofFactors(n) : 
+    res = 1
+    i = 2
+    while(i * i <= n): 
+        while(n % i == 0): 
+            n /= i 
+            res *= i 
+            i += 1 
+    curr_sum = 1
+    curr_term = 1
+    curr_total = 1
+    curr_divisor = 1
+    curr_while(curr_total <= n): 
+        curr_total += curr_divisor 
+        curr_divisor += curr_term 
+        curr_while(curr_divisor <= n): 
+            curr_divisor += curr_term 
+        curr_while(curr_divisor <= n): 
+            curr_divisor += curr_term 
+        curr_while(curr_term <= n): 
+            curr_term += curr_term 
+        curr_total
+
+--- d12_final_sft mbpp_easy/262 [syntax SyntaxError: invalid syntax] expects split_two_parts | Write a function that takes in a list and an integer L and splits the given list into two parts wher
+def split_two_parts(list1, L):
+    return list1 split L
+
+== d12_final_rl | mbpp_easy (n=91) ==
+  correct          4  (4.4%)
+  empty            0  (0.0%)
+  truncated       12  (13.2%)
+  syntax           7  (7.7%)
+  wrong_name       0  (0.0%)
+  runtime         26  (28.6%)
+  timeout          1  (1.1%)
+  wrong_answer    41  (45.1%)
+  runtime errors: {'TypeError': 19, 'AttributeError': 3, 'NameError': 2, 'IndexError': 2}
+  syntax errors: {"SyntaxError: unmatched ')'": 2, "SyntaxError: '(' was never closed": 2, 'IndentationError: unexpected indent': 1, 'SyntaxError: invalid syntax': 1, "SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?": 1}
+  passes visible test but not hidden: 4 | uses input(): 0 | defines a class: 0 | mean lines 6.7
+
+== d12_final_rl | python_math (n=200) ==
+  correct        123  (61.5%)
+  empty            0  (0.0%)
+  truncated        3  (1.5%)
+  syntax           3  (1.5%)
+  wrong_name       0  (0.0%)
+  runtime          0  (0.0%)
+  timeout          0  (0.0%)
+  wrong_answer    71  (35.5%)
+  runtime errors: {}
+  syntax errors: {'SyntaxError: unterminated triple-quoted string literal (detected at line 5)': 3}
+  passes visible test but not hidden: 0 | uses input(): 0 | defines a class: 0 | mean lines 13.7
+
+--- d12_final_rl mbpp_easy/339 [wrong_answer] expects find_Divisor | Write a python function to find the maximum occuring divisor in an interval.
+def find_Divisor(A,B): 
+    if (B == 0): 
+        return A 
+    i = 0
+    while (B <= A): 
+        if (B % A == 0): 
+            i = i + 1
+            break
+        A = B 
+        B = A 
+    return i 
+
+--- d12_final_rl mbpp_easy/173 [wrong_answer] expects remove_splchar | Write a function to remove everything except alphanumeric characters from a string.
+import re
+def remove_splchar(char):
+ for match in re.finditer(r'\\[^\w\s]', char):
+    return match.group(1)
+
+--- d12_final_rl mbpp_easy/127 [wrong_answer] expects multiply_int | Write a function to multiply two integers.
+def multiply_int(n, m):
+    temp = n
+    if (m != 0):
+        m = n
+        n = m
+        for i in range(0, m):
+            temp *= i
+            n = n
+    return temp
+
+--- d12_final_rl mbpp_easy/37 [syntax SyntaxError: unmatched ')'] expects sort_mixed_list | Write a function to sort a given mixed list of integers and strings.
+def sort_mixed_list( mixed := sorted( mixed , reverse = True ) ) ):
+    temp = mixed[::-1]
+    mixed = mixed[::-1]
+    return mixed 
+
+--- d12_final_rl mbpp_easy/265 [runtime TypeError] expects list_split | Write a function that takes in a list and an integer n and splits a list for every nth element, retu
+def list_split(list1,n):
+    result = []
+    i = 0
+    while i < len(list1):
+        temp = list1[i]
+        while temp != n:
+            if temp % n == 0:
+                result.append(emp)
+                i += 1
+            else:
+                break
+        else:
+            i += 1
+    return result
+
+--- d12_final_rl mbpp_easy/479 [runtime TypeError] expects first_Digit | Write a python function to find the first digit of a given number.
+def first_Digit(n): 
+    City = {}
+    for i in range(len(n)):  
+        if n[i] == '0': 
+            City[n[i]] = i  
+        else: 
+            City[n[i]] = n[i]  
+    return City[0]
+
+--- d12_final_rl mbpp_easy/75 [truncated] expects find_tuples | Write a function to find tuples which have all elements divisible by k from the given list of tuples
+def find_tuples(test_list, K):
+  res = []
+  for sub in test_list:
+    if (sub % K == 0):
+      res.append((sub, sub + K))                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+
+--- d12_final_rl mbpp_easy/240 [truncated] expects replace_list | Write a function that takes in two lists and replaces the last element of the first list with the el
+def replace_list(l1, l2):
+    import sys
+    temp = sys.st
+    x = l1[-1]  #get the last element of the first list
+    y = l2[-1]                                                                                                                                                                                                                                                                                                                                                                                                                                                              
+
+--- d12_final_rl mbpp_easy/456 [runtime AttributeError] expects reverse_string_list | Write a function to reverse each string in a given list of string values.
+def reverse_string_list(l):
+    return list(map(str.re,l))
+
+--- d12_final_rl mbpp_easy/116 [truncated] expects tuple_to_int | Write a function to convert a given tuple of positive integers into a single integer.
+def tuple_to_int(test_tup):
+  res = int(test_tup[0])                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+
+--- d12_final_rl mbpp_easy/72 [syntax IndentationError: unexpected indent] expects dif_Square | Write a python function to check whether the given number can be represented as the difference of tw
+def dif_Square(n) :  
+   Square = [0] * (n + 1)  
+    squares = [ [0 for i in range(n + 1) ] for j in range(n + 1) ]  
+    i = 0
+    j = 0
+    while (Square[j] != Square[i]) : 
+        square[j] = Square[i] - Square[j]  
+        i += 1    
+    if (Square[0] == 0) : 
+        return False
+    return True
+
+--- d12_final_rl mbpp_easy/222 [syntax SyntaxError: invalid syntax] expects check_type | Write a function to check if all the elements in tuple have same data type or not.
+import operator 
+def check_type(test_tup):
+  res = all(map(operator. ==, test_tup))
+  return (res) 
+
+--- d12_final_rl mbpp_easy/453 [timeout] expects sumofFactors | Write a python function to find the sum of even factors of a number.
+import math
+def sumofFactors(n) : 
+    res = 1
+    i = 2
+    while((i * i) <= n): 
+        total = n % i 
+        while((total + i) % i == 0): 
+            total += i 
+        i += 2 
+    while((n // i) > 0): 
+        n //= i 
+    return res 
+
+Wrote results/code_error_analysis_final.json

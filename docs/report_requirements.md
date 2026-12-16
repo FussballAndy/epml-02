@@ -5,7 +5,7 @@ A reviewer suggested tracking three report requirements from early on:
 - **(b)** a log of the total exploration compute;
 - **(c)** a discussion of the d12 vs d14/d16 trade-off.
 
-This file collects the material for each and is updated after every run. Last update: 2026-12-14.
+This file collects the material for each and is updated after every run. Last update: 2026-12-16.
 
 ---
 
@@ -25,7 +25,8 @@ test suite. The RL problems are additionally excluded by a fixed list (`nanochat
   occur inside SFT solutions; we report this as exposure to the fact, not as a copied item.
 
 **Removed documents per source** (from the manifests in `$NANOCHAT_BASE_DIR/data/*/manifest.json`, identical to
-`contaminated_removed` in `submission_full_budget/data_card.json`):
+`contaminated_removed` in the data card of the submitted model, `submission_final/data_card.json`, for the sources it
+uses: no FineWeb, no `codeparrot_dedup`):
 
 | Part | Source | Raw docs | Exact dups removed | Contaminated removed | Evaluation subsets hit |
 |---|---|---|---|---|---|
@@ -55,11 +56,11 @@ test suite. The RL problems are additionally excluded by a fixed list (`nanochat
   arithmetic questions.
 - **CodeParrot and FineWeb had none,** at the n-gram level.
 
-**Limitations and open item:**
+**Limitations:**
 - **Paraphrases can slip through.** N-gram matching does not catch reworded problems, and MetaMathQA and TinyGSM
-  consist largely of rewordings and LLM-generated problems. *Open:* run the MinHash near-duplicate comparison
-  (`scripts/near_dedup_analysis.py`, extended to SFT sources and `data/val/`) to find near-copies of evaluation
-  problems that the n-gram check misses.
+  consist largely of rewordings and LLM-generated problems. *Done (2026-12-15):* the near-duplicate check above
+  (`docs/contamination_check.md`) found no near-copies at shingle level. Fully reworded (semantic) duplicates
+  remain undetectable without an embedding model.
 - **The hidden test suite is not checked by us.** Graders repeat decontamination against it.
 - **Earlier builds were overwritten.** The manifests of the first runs' builds (4/5/4 shards) were replaced when
   sources were rebuilt. Each `submission_*/data_manifest.json` keeps the manifests of its own run.
@@ -103,6 +104,8 @@ Account `brodner` only. Teammates' runs must be added. Training FLOPs are from t
 | 5342779–5342782 | CQF d8 runs, 4 arms | L40S | 4 × 0:34 = 2:16 | 4 × 1.520·10¹⁷ | 4 × 3.17·10¹⁶ | 0 | scores 13.6–16.2 |
 | 5342783 | CQF bpb + report | MIG 2g.24gb | 0:03 | 0 | 0 | 0 | evaluation only |
 | 5348556 | dry run of `submission_final` | MIG 2g.24gb | 0:01 | 0 | 0 | 0 | evaluation only: 31.82, within budget |
+| 5350981 | re-evaluation of the final checkpoints (cancelled while queued, moved to MIG) | L40S | 0:00 | 0 | 0 | 0 | never started |
+| 5351281 | re-evaluation of the final SFT and RL checkpoints with outputs | MIG 2g.24gb | 0:04 | 0 | 0 | 0 | evaluation only |
 | **Total** | | | **L40S 42.4 h, MIG 0.6 h** | **1.262·10¹⁹** | **1.052·10¹⁸** | **7.37·10¹⁶** | **1.374·10¹⁹ = 4.58 B** |
 
 Of this total, 2.94·10¹⁸ is the submitted model's own lineage (job 5342463). The other 1.08·10¹⁹ = 3.60 B is
@@ -142,19 +145,30 @@ B; leave a margin as in our baseline.
 1. **Scaling-law view.** nanochat's tuned ratio is ~12 tokens per parameter (Chinchilla: ~20). At full budget,
    d12 trains at 34 tokens/param, i.e. *beyond* compute-optimal, and d14 (15) is closest to it. For pretraining
    loss alone, the budget is better spent on d14 than on more d12 tokens; d16 (7.4) would be under-trained.
-2. **Our own evidence agrees.** Extending d12 pretraining from 12 to 34 tokens/param improved bpb (0.422 →
-   0.399, course SFT) but not the validation score (22.3 → 23.2 with our SFT, within noise; baseline doc §4).
-   Extra d12 tokens have diminishing returns, as expected beyond the compute-optimal ratio.
+2. **Our own evidence depends on the mixture.**
+   - *Baseline mixture (50/30/20):* extending d12 pretraining from 12 to 34 tokens/param improved bpb (0.422 →
+     0.399, course SFT) but not the validation score (22.3 → 23.2 with our SFT, within noise; baseline doc §4).
+     That looks like diminishing returns beyond the compute-optimal ratio.
+   - *Math/code mixture M6 (2026-12-16):* the same extension gained **+5.3 points** (24.58 → 29.91 after SFT,
+     `mixture_study.md` §7.5). For the mixture we submit, extra d12 tokens are clearly *not* saturated.
+
+   This weakens the case for d14: the score kept rising with more d12 tokens. Whether d14 would rise further is
+   untested.
 3. **Against larger models:**
    - **Post-training gets more expensive.** SFT and RL cost per token scales with model size, so the same SFT
      costs 4.0% of B at d14 and 5.6% at d16, instead of 2.7%. Our largest gain came from SFT data (+10 points).
    - **Pretraining tokens fall** from 3.7B to 2.5B (d14) or 1.7B (d16).
-   - **Interaction with the data study:** with fewer pretraining tokens, each source is read less. Deduplicated
-     CodeParrot would then fit in one epoch at full budget (~0.8B document tokens needed at d14 vs ~1.0B
-     available), which removes the repetition problem of the dedup variant.
-     *Correction (2026-12-15): these token counts are superseded by `mixture_study.md` §7.4. Epochs depend on the
-     tokens* read*, which for CodeParrot are about 5.7 times the tokens trained (yield 0.176), and CodeParrot has
-     about 2.37B tokens per epoch. Recompute this point from the yields before using it.*
+   - **Interaction with the data study** (recomputed 2026-12-16 from the yields of `mixture_study.md` §7.4: CodeParrot
+     0.176, FineMath 0.446, FineWeb ≈ 0.66; tokens per epoch: CodeParrot 2.37B, deduplicated 1.65B, FineMath 2.44B).
+     With fewer pretraining tokens, each source is read less:
+     - **M6, the submitted mixture:** d12 reads 5.90B tokens per source (about 2.5 epochs of CodeParrot and
+       FineMath). d14 would read 2.5B / 0.622 = 4.0B per source, about 1.7 epochs. Less repetition, but the M6
+       result shows that 2.5 epochs did not prevent a large gain.
+     - **Baseline mixture with deduplicated CodeParrot:** read 0.89 times at d12 and about 0.61 times at d14. An
+       earlier version of this point claimed a repetition problem at d12 that only d14 would remove. With the
+       measured sizes there is none at either depth.
+
+     *(The first version of this point used token estimates from before §7.4 and is replaced.)*
 4. **Inference is not budgeted.** A larger model's greedy decoding costs nothing in B, which favours larger models
    for the score.
 
@@ -163,3 +177,5 @@ d14 gets only ~5.6 tokens/param, so the comparison would favour the smaller mode
 test is one full-budget d14 run (~9 h on one L40S, same data and SFT recipe as the full-budget baseline) against
 the existing d12 result (23.2 after SFT, 23.0 after RL). Given the deadline (Dec 17) and the queue, this is a
 decision for the team. Without it, (c) stays an analytical discussion supported by points 1–2.
+*(2026-12-16: no d14 run was made. The d12 reference is now the submitted M6 recipe, 29.91 after SFT and 31.93
+after RL; a d14 test would have to use that recipe.)*

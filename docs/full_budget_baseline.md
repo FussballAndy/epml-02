@@ -56,6 +56,20 @@ rather than an already optimized recipe.
 ~2.8B needed), FineMath 14 (~1.8B for ~1.7B), CodeParrot all 10 (~1.5B for ~1.1B). Repetition is thereby a
 variable we can study, not a hidden confounder. Verified in the training log: all epoch counters stay at 1.
 
+*Correction (2026-12-16; method in `mixture_study.md` §7.4):* the token estimates above are superseded. The loader
+balances tokens *read* and discards the cropped tails of documents. The run read 7.36B tokens to train 3.67B, so about
+50% was cropped, not ~35%. Measured values (loader state of the checkpoint `d12_math_code_long`; source size =
+characters / measured characters per token):
+
+| source | tokens per epoch | tokens read | epochs |
+|---|---|---|---|
+| FineWeb (`fineweb_6`) | 4.36B (4.40 chars/token) | 3.68B | 0.84 |
+| FineMath | 2.44B (3.01 chars/token) | 2.21B | 0.91 |
+| CodeParrot | 2.37B (2.06 chars/token; confirmed by an epoch counter) | 1.47B | 0.62 |
+
+The decision holds: every source stays below one epoch. In trained tokens the mixture is about 66 / 27 / 7
+(web / math / code), not 50 / 30 / 20.
+
 **D5. FineWeb is built twice.** The fixed tokenizer requires the source `fineweb` to be built with exactly 4 shards
 (course §5.3.2, checked by `scripts/tok_train.py`). Pretraining therefore reads `fineweb_6`, the same dataset built
 with 6 shards. The course explicitly allows building a dataset several times under different names.
@@ -156,6 +170,9 @@ Sources and caveats of this statement:
   separated.
 - **"Saturated":** this holds for d12, this mixture and this evaluation. The extra compute does improve language
   modelling, but the validation score seems limited by format and task skills, which SFT teaches.
+- *Scope (2026-12-16):* the saturation is specific to this web-heavy mixture. With the math/code mixture M6, the
+  same extension from 2,520 to 7,000 steps gained +5.3 points (24.58 → 29.91, `mixture_study.md` §7.5). M6 at
+  full budget is our submitted recipe.
 
 ## 5. Protocol for the data experiments
 
