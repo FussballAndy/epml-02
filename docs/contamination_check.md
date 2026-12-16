@@ -196,3 +196,43 @@ Each source also has 2,000 val documents, which pass the same checks.
 (finemath + codeparrot), trained on uncorrupted data. This is consistent with the small exposure: one ≤256 KiB window
 per part boundary, against parts of hundreds of MB. Future rebuilds could be hit, so rerunning the check after a
 rebuild is cheap insurance: about 5 minutes on 8 cores.
+
+### 7.1 A fresh rebuild was hit (2026-12-16)
+
+To test the experiment runner as the project description asks (§5.3.7), we ran `runs/experiment.sh` unchanged from a
+fresh `git clone` of commit `c1f6778` with an empty `NANOCHAT_BASE_DIR` (`/scratch/brodner/nanochat_fresh`, GPFS,
+`st_blksize` 256 KiB like the original; job 5351663). It downloaded the raw shards again and rebuilt every source.
+
+| Built item | Fingerprint, original (submission) | Fingerprint, fresh rebuild |
+|---|---|---|
+| fineweb, fineweb_6, finemath | match | match |
+| 6 SFT sources, 3 RL problem sets, tokenizer | match | match |
+| **codeparrot** | **`e67c4bd81119…`** | **`00fd9e700dc9…`** |
+
+**What differs:**
+- The 10 raw CodeParrot shards are byte-identical (`cmp`), and so are all stage counts (raw 477,028, duplicates
+  4,750, train 470,278, val 2,000).
+- 3 of the 4 output files are identical. `train/part_00001.parquet` is 195 bytes shorter in the fresh build, and
+  exactly **one row differs** (row 86,195).
+- In the original, that row is a complete Python file (`# pylint: skip-file …`, 5,151 characters). In the fresh
+  build, it is a 5,151-character piece that starts mid-file (`    self.assertEqual(xm.dtype, x.dtype) …`).
+- `scripts/spill_integrity_check.py` on the fresh build: `not_in_raw: 1`, that row. That is the signature of a stale
+  spill read: the right byte length, the previous part's bytes, and the real document lost. On the original build:
+  0.
+
+**Conclusions:**
+1. **Our submitted data is the correct build.** The submitted model's lineage records the fingerprint
+   `e67c4bd81119…`, and that build passes the integrity check.
+2. **The bug can fire on a rebuild with identical inputs, code and file system.** Both builds had the same raw files,
+   the same code (pipeline 1.1) and a 256 KiB block size, yet only one was hit. We have not determined what varies
+   between the runs. In any case, the outcome is not reproducible from build to build.
+3. **Consequence for grading.** The graders rebuild the data and compare fingerprints (project description §2.1,
+   step 4). Their rebuild of `codeparrot` may differ from ours by one document through this bug, with no change on our
+   side. We cannot work around it: `nanochat/datapipe.py` and `scripts/prepare_data.py` are on the do-not-modify
+   list. We therefore document it here and in the data card, and report it to the course staff on the forum.
+4. **How to tell which build is correct:** run `python scripts/spill_integrity_check.py --sources codeparrot`. A
+   correct build has `not_in_raw: 0` and `duplicates: 0`.
+
+The effect on training is negligible: 1 of 470,278 documents, and CodeParrot is cropped to its first row anyway
+(`mixture_study.md` §7.4b). The fresh run trains on its own (corrupted) build, so its score is still a valid
+reproduction test of the recipe.
