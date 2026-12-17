@@ -29,7 +29,7 @@ This raises validation accuracy (L40S, greedy official solver, 638 problems) fro
 | `M6` full budget, SFT | 0/50/50 (7.0k) | $2.840\times 10^{18}$ | $8.11\times 10^{16}$ | $0$ | 97.4% | 15.0 | 36.7 | **63.5** | 4.4 | **29.91** |
 | **Submitted (`rl:d12_final`)** | **0/50/50 (7.0k)** | **$2.840\times 10^{18}$** | **$8.11\times 10^{16}$** | **$2.09\times 10^{16}$ ($2{\cdot}10^7$/0)** | **98.07%** | **26.5** | **37.4** | **60.5** | **3.3** | **31.93** |
 
-All models above declare $C_{\text{data}} = 0$. The written report is in [`report/latex-template.pdf`](report/latex-template.pdf) (source: [`report/latex-template.tex`](report/latex-template.tex)), and the packaged submission (`submission_final/`, checkpoint + tokenizer + manifests + data card) is hosted on [Google Drive](https://drive.google.com/drive/folders/1bXjju2yb9-Mkd6rVkubFXY-YhdVnN3R3?usp=sharing) *(files will be uploaded as soon as cluster access is restored)*.
+All models above declare $C_{\text{data}} = 0$. The packaged submission (`submission_final/`, checkpoint + tokenizer + manifests + data card) is hosted on [Google Drive](https://drive.google.com/drive/folders/1bXjju2yb9-Mkd6rVkubFXY-YhdVnN3R3?usp=sharing) *(files will be uploaded as soon as cluster access is restored)*.
 
 ---
 
@@ -122,7 +122,6 @@ Every experiment in the report has a pre-registered design document in `docs/`, 
 ├── docs/                      # Pre-registered experiment plans, results, references, & audit notes
 ├── my_filters.py              # Custom streaming filters (CodeParrot MinHash dedup, CQF masks, magicoder_fit)
 ├── nanochat/                  # Core GPT, Muon+AdamW, dataloader, datapipe, tokenizer (unmodified starter)
-├── report/                    # IEEEtran LaTeX report (latex-template.tex, literature.bib, latex-template.pdf)
 ├── results/                   # Saved JSON evaluation metrics, bpb tables, audit outputs, & error breakdowns
 ├── runs/                      # Shell & Slurm job scripts (experiment.sh is the submission runner)
 ├── scripts/                   # Starter training/eval scripts (unmodified) + our diagnostic/analysis scripts
@@ -138,4 +137,4 @@ Every experiment in the report has a pre-registered design document in `docs/`, 
 - **Codebase & Frameworks:** [nanochat](https://github.com/karpathy/nanochat) (Andrej Karpathy, MIT license), PyTorch (`2.9.1`), `tiktoken` / `rustbpe`, `pyarrow`, `numpy`, `scipy`, `scikit-learn` (L2 logistic regression in exploratory CQF), `datasketch` (MinHashLSH validation), `transformers` / Sentence-BERT (`all-MiniLM-L6-v2`, `all-mpnet-base-v2` in exploratory CQF only; unused in the submitted model).
 - **Catalog Pretraining Datasets:** FineWeb (`HuggingFaceFW/fineweb`, Penedo et al. 2024; tokenizer only in submission), FineMath-4+ (`HuggingFaceTB/finemath`, Ben Allal et al. 2025), CodeParrot-clean (`codeparrot/codeparrot-clean`, Tunstall et al. 2022).
 - **Catalog Post-Training Datasets:** GSM8K (Cobbe et al. 2021), MBPP non-test splits (Austin et al. 2021), TinyGSM (Liu et al. 2023), MetaMathQA (Yu et al. 2024), Magicoder OSS-Instruct (Wei et al. 2024), SmolTalk (Ben Allal et al. 2025).
-- **AI Assistance:** Declared in Appendix I of [`report/latex-template.pdf`](report/latex-template.pdf). No closed-model APIs or AI-generated synthetic text were used to create, modify, or select training data ($C_{\text{data}} = 0$).
+- **AI Assistance:** Declared in Appendix I of the project report. No closed-model APIs or AI-generated synthetic text were used to create, modify, or select training data ($C_{\text{data}} = 0$).
