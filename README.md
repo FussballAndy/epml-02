@@ -29,7 +29,7 @@ This raises validation accuracy (L40S, greedy official solver, 638 problems) fro
 | `M6` full budget, SFT | 0/50/50 (7.0k) | $2.840\times 10^{18}$ | $8.11\times 10^{16}$ | $0$ | 97.4% | 15.0 | 36.7 | **63.5** | 4.4 | **29.91** |
 | **Submitted (`rl:d12_final`)** | **0/50/50 (7.0k)** | **$2.840\times 10^{18}$** | **$8.11\times 10^{16}$** | **$2.09\times 10^{16}$ ($2{\cdot}10^7$/0)** | **98.07%** | **26.5** | **37.4** | **60.5** | **3.3** | **31.93** |
 
-All models above declare $C_{\text{data}} = 0$. The written report is in [`report/latex-template.pdf`](report/latex-template.pdf) (source: [`report/latex-template.tex`](report/latex-template.tex)).
+All models above declare $C_{\text{data}} = 0$. The written report is in [`report/latex-template.pdf`](report/latex-template.pdf) (source: [`report/latex-template.tex`](report/latex-template.tex)), and the packaged submission (`submission_final/`, checkpoint + tokenizer + manifests + data card) is hosted on [Google Drive](https://drive.google.com/drive/folders/1bXjju2yb9-Mkd6rVkubFXY-YhdVnN3R3?usp=sharing) *(files will be uploaded as soon as cluster access is restored)*.
 
 ---
 
@@ -88,7 +88,7 @@ python -m scripts.evaluate --submission submission_final/
 python -m scripts.spill_integrity_check --sources finemath codeparrot
 ```
 
-> **Note on packaged weights:** Model checkpoints exceed GitHub's 100 MB file-size limit and are delivered via the course submission portal (`submission_final/`). Every weight and manifest can be rebuilt from scratch using `runs/experiment.sh`.
+> **Note on packaged submission & weights:** Model checkpoints exceed GitHub's 100 MB file-size limit; the packaged submission (`submission_final/`) is hosted on [Google Drive](https://drive.google.com/drive/folders/1bXjju2yb9-Mkd6rVkubFXY-YhdVnN3R3?usp=sharing) *(files will be uploaded once cluster access is available)*. Every weight and manifest can also be rebuilt from scratch using `runs/experiment.sh`.
 >
 > **Note on upstream `_Spill.clear()` nondeterminism:** Auditing SHA-1 digests of our submitted build confirmed `not_in_raw=0` and `duplicates=0` for all 9 built pretraining sources (submitted `codeparrot` fingerprint: `e67c4bd81119…`). However, a fresh-directory reproducibility test (`runs/experiment.sh` on identical raw shards, commit `c1f6778`, and 256 KiB GPFS block size; job `5351663`) hit the forum-reported `_Spill.clear()` stale-read bug in immutable `nanochat/datapipe.py` on **1 of 470,278** `codeparrot` rows (`00fd9e700dc9…`, `not_in_raw=1`). Independent rebuilds on GPFS may therefore differ in `codeparrot` fingerprint by one document despite negligible training impact; `scripts/spill_integrity_check.py --sources codeparrot` verifies whether a given build is clean (`not_in_raw=0`). See [`docs/contamination_check.md`](docs/contamination_check.md) §7 for details.
 
